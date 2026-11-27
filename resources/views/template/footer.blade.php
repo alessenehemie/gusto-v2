@@ -7,7 +7,7 @@
         <div class="col-lg-4">
           <a class="bb-logo mb-4" href="/" aria-label="Babuka - Retour à l'accueil">
             <img class="bb-logo__mark" src="front/assets/images/babuka-logo-mark.svg" alt="Logo Babuka" width="48" height="48">
-            <span class="bb-logo__text">Babu<span>ka</span></span>
+            <span class="bb-logo__text">GUS<span>TO</span></span>
           </a>
           <p class="bb-footer__about">
             Restaurant en salle avec commande rapide par QR code à votre table, suivi en temps réel de la préparation et gestion centralisée entre la salle, la cuisine et l'administration.
