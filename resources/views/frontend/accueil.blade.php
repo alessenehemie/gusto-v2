@@ -4,9 +4,48 @@
 
 @section('content')
 <main id="main">
+  <style>
+  .bb-hero--has-bg {
+    position: relative;
+    overflow: hidden;
+  }
+  .bb-hero--has-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--hero-bg);
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+  }
+  .bb-hero--has-bg .bb-hero__bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 14, 10, 0.62);
+    z-index: 1;
+  }
+  .bb-hero--has-bg > :not(.bb-hero__bg-overlay) {
+    position: relative;
+    z-index: 2;
+  }
+  .bb-hero--has-bg .bb-hero__body {
+    color: #fffaf2;
+  }
+  .bb-hero--has-bg .bb-hero__title,
+  .bb-hero--has-bg .bb-hero__text,
+  .bb-hero--has-bg .bb-hero__proof p {
+    color: #fffaf2;
+  }
+</style>
 
   <!-- ==== 01. Hero =================================================== -->
-  <section class="bb-hero bb-hero--classic" data-bb-hero-anim aria-labelledby="hero-title">
+  <section
+    class="bb-hero bb-hero--classic bb-hero--has-bg"
+    style="--hero-bg: url('{{ asset('front/assets/images/hero.jpg') }}');"
+    data-bb-hero-anim
+    aria-labelledby="hero-title"
+  >
+    <div class="bb-hero__bg-overlay" aria-hidden="true"></div>
     <span class="bb-blob bb-blob--saffron" style="width:420px;height:420px;top:-140px;right:-80px;" aria-hidden="true"></span>
     <span class="bb-dots" style="width:190px;height:190px;left:-30px;bottom:30px;" aria-hidden="true"></span>
 
@@ -37,10 +76,10 @@
 
           <div class="bb-hero__proof" data-bb-hero-item>
             <div class="bb-avatars">
-              <img src="front/assets/images/customer-avatar-01.webp" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
-              <img src="front/assets/images/customer-avatar-02.webp" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
-              <img src="front/assets/images/customer-avatar-04.webp" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
-              <img src="front/assets/images/customer-avatar-07.webp" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
+              <img src="{{ asset('front/assets/images/customer-avatar-01.webp') }}" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
+              <img src="{{ asset('front/assets/images/customer-avatar-02.webp') }}" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
+              <img src="{{ asset('front/assets/images/customer-avatar-04.webp') }}" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
+              <img src="{{ asset('front/assets/images/customer-avatar-07.webp') }}" alt="Client en salle" width="92" height="92" loading="lazy" decoding="async">
             </div>
             <div>
               <div class="bb-rating" role="img" aria-label="Note de 4,9 sur 5"><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i><i class="bi bi-star-fill" aria-hidden="true"></i></div>
@@ -51,11 +90,11 @@
 
         <div class="bb-hero__media">
           <div class="bb-hero__media-main bb-ratio bb-ratio--4x5" data-bb-hero-media>
-            <img src="front/assets/images/restaurant-hero-dish.webp" alt="Plat préparé à la minute servi en salle" width="1200" height="1400" fetchpriority="high" decoding="async">
+            <img src="{{ asset('front/assets/images/restaurant-hero-dish.webp') }}" alt="Plat préparé à la minute servi en salle" width="1200" height="1400" fetchpriority="high" decoding="async">
           </div>
 
           <div class="bb-hero__media-sub bb-ratio bb-ratio--1x1" data-bb-hero-float>
-            <img src="front/assets/images/about-kitchen.webp" alt="Équipe en cuisine préparant les commandes" width="1000" height="1000" loading="lazy" decoding="async">
+            <img src="{{ asset('front/assets/images/about-kitchen.webp') }}" alt="Équipe en cuisine préparant les commandes" width="1000" height="1000" loading="lazy" decoding="async">
           </div>
 
           <div class="bb-chip bb-chip--float" style="top:8%; left:-4%;" data-bb-hero-float>
@@ -69,10 +108,10 @@
           <div class="bb-seal bb-hero__seal" data-bb-hero-float aria-hidden="true">
             <svg class="bb-seal__text" viewBox="0 0 132 132">
               <defs>
-                <path id="babuka-seal-path" d="M66,66 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"></path>
+                <path id="gusto-seal-path" d="M66,66 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"></path>
               </defs>
               <text font-size="11" font-weight="700" letter-spacing="2.6" fill="#F2B138">
-                <textPath href="#babuka-seal-path">SCAN QR CODE &#183; EN SALLE &#183; TEMPS RÉEL &#183; </textPath>
+                <textPath href="#gusto-seal-path">SCAN QR CODE &#183; EN SALLE &#183; TEMPS RÉEL &#183; </textPath>
               </text>
             </svg>
             <i class="bi bi-fire bb-seal__icon"></i>
@@ -111,10 +150,10 @@
         <div class="col-lg-6">
           <div class="position-relative">
             <div class="bb-ratio bb-ratio--4x3" style="border-radius:var(--bb-radius-xl); overflow:hidden;" data-bb-anim="clip">
-              <img src="front/assets/images/restaurant-interior.webp" alt="Salle du restaurant prête pour le service" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="{{ asset('front/assets/images/restaurant-interior.webp') }}" alt="Salle du restaurant prête pour le service" width="1200" height="800" loading="lazy" decoding="async">
             </div>
             <div class="bb-ratio bb-ratio--1x1 d-none d-sm-block" style="position:absolute; right:-8px; bottom:-46px; width:44%; border-radius:var(--bb-radius-lg); overflow:hidden; border:10px solid var(--bb-white); box-shadow:var(--bb-shadow-md);" data-bb-anim="scale" data-bb-delay="0.15">
-              <img src="front/assets/images/fresh-ingredients.webp" alt="Ingrédients frais sélectionnés pour la cuisine" width="1000" height="800" loading="lazy" decoding="async">
+              <img src="{{ asset('front/assets/images/fresh-ingredients.webp') }}" alt="Ingrédients frais sélectionnés pour la cuisine" width="1000" height="800" loading="lazy" decoding="async">
             </div>
             <div class="bb-ticket bb-ticket--about" data-bb-anim="left" data-bb-delay="0.2">
               <span class="bb-ticket__pin" aria-hidden="true"></span>
@@ -159,11 +198,11 @@
           </div>
 
           <div class="bb-cluster mt-5" data-bb-anim="up" data-bb-delay="0.15">
-            <a class="bb-btn" href="#carte">
-              Découvrir l'aperçu de la carte<i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <a class="bb-btn" href="#categories">
+              Découvrir nos catégories<i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
             <div>
-              <p class="mb-0" style="font-family:var(--bb-font-script); font-size:1.9rem; line-height:1; color:var(--bb-paprika);">Équipe Babuka</p>
+              <p class="mb-0" style="font-family:var(--bb-font-script); font-size:1.9rem; line-height:1; color:var(--bb-paprika);">Équipe GUSTO</p>
               <p class="mb-0" style="font-size:var(--bb-fs-xs); font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--bb-muted);">Salle · Cuisine · Direction</p>
             </div>
           </div>
@@ -179,90 +218,27 @@
       <div class="bb-section-head bb-section-head--center" data-bb-anim="up">
         <p class="bb-eyebrow"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>La carte du restaurant</p>
         <h2 class="bb-section-head__title" id="categories-title">Nos grandes <em>catégories</em></h2>
-        <p class="bb-section-head__text">Des recettes préparées sur place : entrées, grillades, plats, desserts et boissons à découvrir à table.</p>
+        <p class="bb-section-head__text">Des recettes préparées sur place : entrées, plats principaux, desserts et boissons à découvrir à table.</p>
       </div>
 
-      <div class="row g-4" data-bb-anim-group="up">
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-burgers.webp" alt="Burgers" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">01</span>
-            </span>
-            <span class="bb-category-card__title">Burgers</span>
-            <span class="bb-category-card__count">À la minute</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-pizza.webp" alt="Pizzas au feu de bois" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">02</span>
-            </span>
-            <span class="bb-category-card__title">Pizzas</span>
-            <span class="bb-category-card__count">Pâte maison</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-grill.webp" alt="Grillades" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">03</span>
-            </span>
-            <span class="bb-category-card__title">Grillades</span>
-            <span class="bb-category-card__count">Cuisson vive</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-seafood.webp" alt="Poissons et fruits de mer" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">04</span>
-            </span>
-            <span class="bb-category-card__title">Poissons &amp; Mer</span>
-            <span class="bb-category-card__count">Arrivages frais</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-salads.webp" alt="Salades et accompagnements" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">05</span>
-            </span>
-            <span class="bb-category-card__title">Salades &amp; Bowls</span>
-            <span class="bb-category-card__count">Frais &amp; croquants</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-desserts.webp" alt="Desserts" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">06</span>
-            </span>
-            <span class="bb-category-card__title">Desserts</span>
-            <span class="bb-category-card__count">Douceurs maison</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-drinks.webp" alt="Boissons" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">07</span>
-            </span>
-            <span class="bb-category-card__title">Boissons</span>
-            <span class="bb-category-card__count">Fraîches à table</span>
-          </a>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3">
-          <a class="bb-category-card" href="#carte" data-bb-anim="up">
-            <span class="bb-category-card__media">
-              <img src="front/assets/images/category-breakfast.webp" alt="Formules du jour" width="500" height="500" loading="lazy" decoding="async">
-              <span class="bb-category-card__tally" aria-hidden="true">08</span>
-            </span>
-            <span class="bb-category-card__title">Matin &amp; Découverte</span>
-            <span class="bb-category-card__count">Selon disponibilité</span>
-          </a>
-        </div>
+      <div class="row g-4 justify-content-center" data-bb-anim-group="up">
+        @foreach ($categories as $index => $categorie)
+          @php
+            $lienCategorie = session()->has('table_id')
+              ? route('client.menu.categorie', $categorie)
+              : '#parcours';
+          @endphp
+          <div class="col-6 col-md-4 col-lg-3">
+            <a class="bb-category-card" href="{{ $lienCategorie }}" data-bb-anim="up">
+              <span class="bb-category-card__media">
+                <img src="{{ asset('front/assets/images/category-burgers.webp') }}" alt="{{ $categorie->nom }}" width="500" height="500" loading="lazy" decoding="async">
+                <span class="bb-category-card__tally" aria-hidden="true">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+              </span>
+              <span class="bb-category-card__title">{{ $categorie->nom }}</span>
+              <span class="bb-category-card__count">{{ $categorie->description ?? 'Découvrir la catégorie' }}</span>
+            </a>
+          </div>
+        @endforeach
       </div>
     </div>
   </section>
@@ -284,68 +260,41 @@
       </div>
 
       <div class="row g-4" data-bb-anim-group="up">
-        <div class="col-sm-6 col-lg-3">
-          <article class="bb-dish-card" data-bb-anim="up">
-            <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
-              <img src="front/assets/images/signature-burger.webp" alt="Burger Maison Grillé" width="800" height="800" loading="lazy" decoding="async">
+        @forelse ($platsPhares as $plat)
+          <div class="col-sm-6 col-lg-3">
+            <article class="bb-dish-card" data-bb-anim="up">
+              <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
+                <img src="{{ asset('front/assets/images/signature-burger.webp') }}" alt="{{ $plat->nom }}" width="800" height="800" loading="lazy" decoding="async">
+              </div>
+              @if ($plat->categorie)
+                <div class="bb-dish-card__badges">
+                  <span class="bb-badge bb-badge--hot">{{ $plat->categorie->nom }}</span>
+                </div>
+              @endif
+              <h3 class="bb-dish-card__title">{{ $plat->nom }}</h3>
+              @if (!empty($plat->description))
+                <p class="bb-dish-card__text">{{ $plat->description }}</p>
+              @endif
+              @if ($plat->relationLoaded('allergenes') && $plat->allergenes->isNotEmpty())
+                <p class="small text-muted mb-3">
+                  <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : {{ $plat->allergenes->pluck('nom')->implode(', ') }}
+                </p>
+              @endif
+              <div class="bb-dish-card__foot">
+                <p class="bb-price">
+                  <span class="bb-price__now">{{ number_format($plat->prix, 0, ',', ' ') }} FCFA</span>
+                </p>
+                <span class="small fw-semibold text-muted">À table via QR</span>
+              </div>
+            </article>
+          </div>
+        @empty
+          <div class="col-12">
+            <div class="alert alert-light border">
+              Aucun plat disponible pour l'aperçu de la carte pour le moment.
             </div>
-            <div class="bb-dish-card__badges"><span class="bb-badge bb-badge--hot">Populaire</span></div>
-            <h3 class="bb-dish-card__title">Burger Maison Grillé</h3>
-            <p class="bb-dish-card__text">Pain brioché, viande saisie à la minute, fromage fondant, oignons caramélisés et sauce maison.</p>
-            <p class="small text-muted mb-3"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : Gluten, Lait</p>
-            <div class="bb-dish-card__foot">
-              <p class="bb-price"><span class="bb-price__now">6 500 FCFA</span></p>
-              <span class="small fw-semibold text-muted">À table via QR</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-          <article class="bb-dish-card" data-bb-anim="up">
-            <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
-              <img src="front/assets/images/grilled-steak.webp" alt="Côte Grillée à la Braise" width="800" height="800" loading="lazy" decoding="async">
-            </div>
-            <div class="bb-dish-card__badges"><span class="bb-badge bb-badge--hot">Choix du Chef</span></div>
-            <h3 class="bb-dish-card__title">Côte Grillée à la Braise</h3>
-            <p class="bb-dish-card__text">Pièce sélectionnée grillée sur braises, beurre aromatisé aux herbes et garniture de saison.</p>
-            <p class="small text-muted mb-3"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : Lait</p>
-            <div class="bb-dish-card__foot">
-              <p class="bb-price"><span class="bb-price__now">12 000 FCFA</span></p>
-              <span class="small fw-semibold text-muted">À table via QR</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-          <article class="bb-dish-card" data-bb-anim="up">
-            <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
-              <img src="front/assets/images/fresh-pizza.webp" alt="Pizza du Jardin" width="800" height="800" loading="lazy" decoding="async">
-            </div>
-            <h3 class="bb-dish-card__title">Pizza du Jardin</h3>
-            <p class="bb-dish-card__text">Pâte levée sur place, sauce tomate assaisonnée, mozzarella fondante et basilic frais.</p>
-            <p class="small text-muted mb-3"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : Gluten, Lait</p>
-            <div class="bb-dish-card__foot">
-              <p class="bb-price"><span class="bb-price__now">7 500 FCFA</span></p>
-              <span class="small fw-semibold text-muted">À table via QR</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="col-sm-6 col-lg-3">
-          <article class="bb-dish-card" data-bb-anim="up">
-            <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
-              <img src="front/assets/images/creamy-pasta.webp" alt="Pâtes Crème &amp; Champignons" width="800" height="800" loading="lazy" decoding="async">
-            </div>
-            <div class="bb-dish-card__badges"><span class="bb-badge bb-badge--new">Nouveau</span></div>
-            <h3 class="bb-dish-card__title">Pâtes Crème &amp; Champignons</h3>
-            <p class="bb-dish-card__text">Pâtes enrobées d'une crème légère aux champignons sautés et copeaux de fromage affiné.</p>
-            <p class="small text-muted mb-3"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : Gluten, Lait, Œufs</p>
-            <div class="bb-dish-card__foot">
-              <p class="bb-price"><span class="bb-price__now">7 000 FCFA</span></p>
-              <span class="small fw-semibold text-muted">À table via QR</span>
-            </div>
-          </article>
-        </div>
+          </div>
+        @endforelse
       </div>
     </div>
   </section>

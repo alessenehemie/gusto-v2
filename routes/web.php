@@ -1,11 +1,40 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Client\MenuController;
+use App\Http\Middleware\VerifierTableQr;
 use Illuminate\Support\Facades\Route;
-Route::get('/', function () {
-    return view('frontend.accueil');
-});
+use App\Models\Categorie;
+use App\Models\Plat;
 
+Route::get('/', function () {
+    $ordreCategories = [
+        'Entrées' => 1,
+        'Plats principaux' => 2,
+        'Desserts' => 3,
+        'Boissons' => 4,
+    ];
+
+    $categories = Categorie::all()->sortBy(function ($cat) use ($ordreCategories) {
+        return $ordreCategories[$cat->nom] ?? 99;
+    })->values();
+
+    $platsPhares = Plat::query()
+        ->with('categorie')
+        ->where('disponible', true)
+        ->orderBy('id')
+        ->take(4)
+        ->get();
+
+    return view('frontend.accueil', [
+        'categories' => $categories,
+        'platsPhares' => $platsPhares,
+    ]);
+});
+Route::middleware(VerifierTableQr::class)->group(function () {
+    Route::get('/table/{jeton}', [MenuController::class, 'show'])->name('client.menu.table');
+    Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])->name('client.menu.categorie');
+});
 
 Route::get('/dashboard', function () {
     return view('dashboard');

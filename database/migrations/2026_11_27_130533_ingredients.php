@@ -19,11 +19,17 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement('ALTER TABLE ingredients ADD CONSTRAINT chk_quantite_stock_positif CHECK (quantite_stock >= 0)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE ingredients ADD CONSTRAINT chk_quantite_stock_positif CHECK (quantite_stock >= 0)');
+        }
     }
 
     public function down(): void
     {
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE ingredients DROP CONSTRAINT IF EXISTS chk_quantite_stock_positif');
+        }
+
         Schema::dropIfExists('ingredients');
     }
 };

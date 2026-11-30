@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers\Client;
+
+use App\Http\Controllers\Controller;
+use App\Models\Categorie;
+use App\Models\Plat;
+use App\Models\TableRestaurant;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
+
+class MenuController extends Controller
+{
+    public function show(): View
+    {
+        $table = TableRestaurant::findOrFail(session('table_id'));
+
+        $categories = $this->categoriesOrdonnees();
+
+        $plats = Plat::query()
+            ->with('allergenes')
+            ->where('disponible', true)
+            ->orderBy('nom')
+            ->get();
+
+        return view('frontend.menu', [
+            'table' => $table,
+            'categories' => $categories,
+            'plats' => $plats,
+        ]);
+    }
+
+    public function categorie(Categorie $categorie): View
+    {
+        $table = TableRestaurant::findOrFail(session('table_id'));
+
+        $categories = $this->categoriesOrdonnees();
+
+        // Adapte 'categorie_id' si ta clé étrangère dans la table plats porte un autre nom
+        $plats = Plat::query()
+            ->with('allergenes')
+            ->where('categorie_id', $categorie->id)
+            ->where('disponible', true)
+            ->orderBy('nom')
+            ->get();
+
+        return view('frontend.categorie', [
+            'table' => $table,
+            'categorie' => $categorie,
+            'categories' => $categories,
+            'plats' => $plats,
+        ]);
+    }
+
+   private function categoriesOrdonnees(): Collection
+{
+    $ordreCategories = [
+        'Entrées' => 1,
+        'Plats principaux' => 2,
+        'Burgers' => 3,
+        'Pizzas' => 4,
+        'Grillades' => 5,
+        'Poissons & Mer' => 6,
+        'Desserts' => 7,
+        'Boissons' => 8,
+    ];
+
+    return Categorie::all()->sortBy(function ($cat) use ($ordreCategories) {
+        return $ordreCategories[$cat->nom] ?? 99;
+    })->values();
+}
+}
