@@ -6,6 +6,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Écran Cuisine') — GUSTO</title>
 
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('gusto_cuisine_theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
     <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('front/assets/css/fonts.css') }}">
@@ -17,6 +28,9 @@
             --gusto-bg: #11100e;
             --gusto-surface: #1b1916;
             --gusto-surface-2: #25221d;
+            --gusto-topbar-bg: rgba(17, 16, 14, 0.96);
+            --gusto-footer-bg: rgba(17, 16, 14, 0.92);
+            --gusto-main-overlay: linear-gradient(180deg, rgba(17, 16, 14, 0.65) 0%, rgba(17, 16, 14, 0.78) 55%, rgba(17, 16, 14, 0.88) 100%);
             --gusto-cream: #faf5ec;
             --gusto-ink: #f8f4ec;
             --gusto-muted: #b8afa3;
@@ -25,9 +39,27 @@
             --gusto-gold: #f2b138;
             --gusto-ok: #2ea043;
             --gusto-warn: #d97706;
+            --gusto-hero-bg: url("{{ asset('front/assets/images/hero.jpg') }}");
         }
 
-        * {
+        html[data-theme="light"] {
+            --gusto-bg: #f4efe6;
+            --gusto-surface: #ffffff;
+            --gusto-surface-2: #efe9de;
+            --gusto-topbar-bg: rgba(251, 248, 242, 0.95);
+            --gusto-footer-bg: rgba(251, 248, 242, 0.92);
+            --gusto-main-overlay: linear-gradient(180deg, rgba(244, 239, 230, 0.82) 0%, rgba(244, 239, 230, 0.9) 55%, rgba(244, 239, 230, 0.96) 100%);
+            --gusto-cream: #1f1a16;
+            --gusto-ink: #1c1815;
+            --gusto-muted: #665d53;
+            --gusto-border: rgba(28, 24, 21, 0.14);
+            --gusto-accent: #d84315;
+            --gusto-gold: #b87900;
+            --gusto-ok: #1e7e34;
+            --gusto-warn: #b45309;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -39,6 +71,7 @@
             display: flex;
             flex-direction: column;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         /* Bandeau grand écran cuisine */
@@ -51,7 +84,7 @@
             justify-content: space-between;
             gap: 1rem;
             padding: 0.75rem 1.5rem;
-            background: rgba(17, 16, 14, 0.96);
+            background: var(--gusto-topbar-bg);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--gusto-border);
         }
@@ -85,7 +118,7 @@
             text-transform: uppercase;
             letter-spacing: 0.12em;
             color: #fff;
-            background: rgba(230, 74, 25, 0.22);
+            background: var(--gusto-accent);
             border: 1px solid rgba(230, 74, 25, 0.5);
             padding: 0.25rem 0.65rem;
             border-radius: 999px;
@@ -185,11 +218,18 @@
             border-color: rgba(230, 74, 25, 0.55);
         }
 
-        /* Zone grand écran pleine largeur */
+        /* Zone grand écran pleine largeur avec fond hero */
         .cuisine-main {
             flex: 1 0 auto;
             width: 100%;
             padding: 1.25rem 1.5rem;
+            background-color: var(--gusto-bg);
+            background-image:
+                var(--gusto-main-overlay),
+                var(--gusto-hero-bg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
 
         .cuisine-flash {
@@ -216,12 +256,32 @@
         .cuisine-footer {
             padding: 0.7rem 1.5rem;
             border-top: 1px solid var(--gusto-border);
+            background: var(--gusto-footer-bg);
             color: var(--gusto-muted);
             font-size: 0.8rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
+        }
+
+        /* Cohérence des contrôles et surfaces en mode jour */
+        html[data-theme="light"] .form-control,
+        html[data-theme="light"] .form-select,
+        html[data-theme="light"] textarea {
+            background-color: #ffffff;
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        html[data-theme="light"] .btn-outline-light {
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        html[data-theme="light"] .btn-outline-light:hover {
+            background-color: var(--gusto-surface-2);
+            color: var(--gusto-ink);
         }
 
         @media (max-width: 991.98px) {
@@ -279,6 +339,15 @@
 
         <div class="cuisine-actions">
             @stack('header-actions')
+
+            <button type="button"
+                    id="gustoCuisineThemeToggle"
+                    class="cuisine-btn-logout"
+                    title="Basculer mode jour / mode nuit"
+                    aria-pressed="false">
+                <i class="bi bi-sun-fill" id="gustoCuisineThemeIcon" aria-hidden="true"></i>
+                <span class="d-none d-xl-inline" id="gustoCuisineThemeLabel">Mode jour</span>
+            </button>
 
             <div class="cuisine-clock" id="gusto-cuisine-clock" aria-label="Heure actuelle">
                 {{ now()->timezone('Africa/Abidjan')->format('H:i:s') }}
@@ -345,6 +414,39 @@
                 });
             }, 1000);
         })();
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const btn = document.getElementById('gustoCuisineThemeToggle');
+            const icon = document.getElementById('gustoCuisineThemeIcon');
+            const label = document.getElementById('gustoCuisineThemeLabel');
+            if (!btn) return;
+
+            function getTheme() {
+                return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            }
+
+            function syncThemeUi(theme) {
+                const isLight = theme === 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                btn.setAttribute('aria-pressed', String(isLight));
+                if (icon) {
+                    icon.className = isLight ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+                }
+                if (label) {
+                    label.textContent = isLight ? 'Mode nuit' : 'Mode jour';
+                }
+            }
+
+            syncThemeUi(getTheme());
+
+            btn.addEventListener('click', function () {
+                const next = getTheme() === 'dark' ? 'light' : 'dark';
+                try {
+                    localStorage.setItem('gusto_cuisine_theme', next);
+                } catch (e) {}
+                syncThemeUi(next);
+            });
+        });
     </script>
     @stack('scripts')
 </body>

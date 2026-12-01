@@ -6,6 +6,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Salle & Tables') — GUSTO</title>
 
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('gusto_serveur_theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
     <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('front/assets/css/fonts.css') }}">
@@ -17,6 +28,9 @@
             --gusto-bg: #141210;
             --gusto-surface: #1e1b18;
             --gusto-surface-2: #27231f;
+            --gusto-topbar-bg: rgba(20, 18, 16, 0.95);
+            --gusto-footer-bg: rgba(20, 18, 16, 0.9);
+            --gusto-main-overlay: linear-gradient(180deg, rgba(20, 18, 16, 0.58) 0%, rgba(20, 18, 16, 0.74) 55%, rgba(20, 18, 16, 0.86) 100%);
             --gusto-cream: #faf5ec;
             --gusto-ink: #f7f2e8;
             --gusto-muted: #b5aca0;
@@ -25,9 +39,27 @@
             --gusto-accent-hover: #c83b10;
             --gusto-gold: #f2b138;
             --gusto-ok: #2ea043;
+            --gusto-hero-bg: url("{{ asset('front/assets/images/hero.jpg') }}");
         }
 
-        * {
+        html[data-theme="light"] {
+            --gusto-bg: #f4efe6;
+            --gusto-surface: #ffffff;
+            --gusto-surface-2: #efe9de;
+            --gusto-topbar-bg: rgba(251, 248, 242, 0.95);
+            --gusto-footer-bg: rgba(251, 248, 242, 0.9);
+            --gusto-main-overlay: linear-gradient(180deg, rgba(244, 239, 230, 0.8) 0%, rgba(244, 239, 230, 0.89) 55%, rgba(244, 239, 230, 0.95) 100%);
+            --gusto-cream: #1f1a16;
+            --gusto-ink: #1c1815;
+            --gusto-muted: #665d53;
+            --gusto-border: rgba(28, 24, 21, 0.14);
+            --gusto-accent: #d84315;
+            --gusto-accent-hover: #bf360c;
+            --gusto-gold: #b87900;
+            --gusto-ok: #1e7e34;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -39,6 +71,7 @@
             display: flex;
             flex-direction: column;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         /* Barre supérieure tablette */
@@ -51,7 +84,7 @@
             justify-content: space-between;
             gap: 1rem;
             padding: 0.75rem 1.25rem;
-            background: rgba(20, 18, 16, 0.95);
+            background: var(--gusto-topbar-bg);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--gusto-border);
         }
@@ -85,8 +118,8 @@
             text-transform: uppercase;
             letter-spacing: 0.1em;
             color: var(--gusto-gold);
-            background: rgba(242, 177, 56, 0.12);
-            border: 1px solid rgba(242, 177, 56, 0.28);
+            background: rgba(242, 177, 56, 0.14);
+            border: 1px solid rgba(242, 177, 56, 0.3);
             padding: 0.22rem 0.55rem;
             border-radius: 999px;
         }
@@ -129,6 +162,7 @@
             display: flex;
             align-items: center;
             gap: 0.65rem;
+            flex-shrink: 0;
         }
 
         .serveur-live-indicator {
@@ -141,6 +175,7 @@
             border-radius: 999px;
             background: var(--gusto-surface);
             border: 1px solid var(--gusto-border);
+            white-space: nowrap;
         }
 
         .serveur-live-dot {
@@ -154,6 +189,7 @@
         .serveur-user-meta {
             text-align: right;
             line-height: 1.2;
+            white-space: nowrap;
         }
 
         .serveur-user-name {
@@ -182,6 +218,8 @@
             border: 1px solid var(--gusto-border);
             font-size: 0.85rem;
             font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
             cursor: pointer;
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
@@ -191,10 +229,21 @@
             border-color: rgba(230, 74, 25, 0.5);
         }
 
-        /* Zone principale */
+        /* Zone principale avec fond hero */
         .serveur-main {
             flex: 1 0 auto;
+            width: 100%;
             padding: 1.25rem;
+            background-color: var(--gusto-bg);
+            background-image:
+                var(--gusto-main-overlay),
+                var(--gusto-hero-bg);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .serveur-main__inner {
             max-width: 1440px;
             width: 100%;
             margin: 0 auto;
@@ -224,12 +273,32 @@
         .serveur-footer {
             padding: 0.75rem 1.25rem;
             border-top: 1px solid var(--gusto-border);
+            background: var(--gusto-footer-bg);
             color: var(--gusto-muted);
             font-size: 0.78rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
+        }
+
+        /* Cohérence des contrôles et surfaces en mode jour */
+        html[data-theme="light"] .form-control,
+        html[data-theme="light"] .form-select,
+        html[data-theme="light"] textarea {
+            background-color: #ffffff;
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        html[data-theme="light"] .btn-outline-light {
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        html[data-theme="light"] .btn-outline-light:hover {
+            background-color: var(--gusto-surface-2);
+            color: var(--gusto-ink);
         }
 
         @media (max-width: 991.98px) {
@@ -292,6 +361,15 @@
         <div class="serveur-actions">
             @stack('header-actions')
 
+            <button type="button"
+                    id="gustoServeurThemeToggle"
+                    class="serveur-btn-logout"
+                    title="Basculer mode jour / mode nuit"
+                    aria-pressed="false">
+                <i class="bi bi-sun-fill" id="gustoServeurThemeIcon" aria-hidden="true"></i>
+                <span class="d-none d-xl-inline" id="gustoServeurThemeLabel">Mode jour</span>
+            </button>
+
             <div class="serveur-live-indicator" title="Synchronisation salle active">
                 <span class="serveur-live-dot" aria-hidden="true"></span>
                 <span>En direct</span>
@@ -315,23 +393,25 @@
     </header>
 
     <main class="serveur-main">
-        @if (session('status'))
-            <div class="serveur-flash serveur-flash--success" role="status">
-                {{ session('status') }}
-            </div>
-        @endif
+        <div class="serveur-main__inner">
+            @if (session('status'))
+                <div class="serveur-flash serveur-flash--success" role="status">
+                    {{ session('status') }}
+                </div>
+            @endif
 
-        @if (session('error'))
-            <div class="serveur-flash serveur-flash--error" role="alert">
-                {{ session('error') }}
-            </div>
-        @endif
+            @if (session('error'))
+                <div class="serveur-flash serveur-flash--error" role="alert">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-        @if (isset($slot))
-            {{ $slot }}
-        @else
-            @yield('content')
-        @endif
+            @if (isset($slot))
+                {{ $slot }}
+            @else
+                @yield('content')
+            @endif
+        </div>
     </main>
 
     <footer class="serveur-footer">
@@ -344,6 +424,39 @@
         window.GustoServeur = {
             csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
         };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const btn = document.getElementById('gustoServeurThemeToggle');
+            const icon = document.getElementById('gustoServeurThemeIcon');
+            const label = document.getElementById('gustoServeurThemeLabel');
+            if (!btn) return;
+
+            function getTheme() {
+                return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            }
+
+            function syncThemeUi(theme) {
+                const isLight = theme === 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                btn.setAttribute('aria-pressed', String(isLight));
+                if (icon) {
+                    icon.className = isLight ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+                }
+                if (label) {
+                    label.textContent = isLight ? 'Mode nuit' : 'Mode jour';
+                }
+            }
+
+            syncThemeUi(getTheme());
+
+            btn.addEventListener('click', function () {
+                const next = getTheme() === 'dark' ? 'light' : 'dark';
+                try {
+                    localStorage.setItem('gusto_serveur_theme', next);
+                } catch (e) {}
+                syncThemeUi(next);
+            });
+        });
     </script>
     @stack('scripts')
 </body>
