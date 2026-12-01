@@ -38,6 +38,33 @@
   }
 </style>
 
+  @php
+    $trouverImageLocale = function (array $candidats, string $repli): string {
+        foreach ($candidats as $chemin) {
+            if (file_exists(public_path($chemin))) {
+                return asset($chemin);
+            }
+        }
+        return asset($repli);
+    };
+
+    $urlHeroPlat = $trouverImageLocale([
+        'front/assets/images/hero-plat.jpg',
+        'front/assets/images/hero-plat.jpeg',
+        'front/assets/images/hero-plat.png',
+        'front/assets/images/hero-plat.webp',
+        'front/assets/images/hero-plat.avif',
+    ], 'front/assets/images/restaurant-hero-dish.webp');
+
+    $urlHeroCuisine = $trouverImageLocale([
+        'front/assets/images/hero-cuisine.jpg',
+        'front/assets/images/hero-cuisine.jpeg',
+        'front/assets/images/hero-cuisine.png',
+        'front/assets/images/hero-cuisine.webp',
+        'front/assets/images/hero-cuisine.avif',
+    ], 'front/assets/images/about-kitchen.webp');
+  @endphp
+
   <!-- ==== 01. Hero =================================================== -->
   <section
     class="bb-hero bb-hero--classic bb-hero--has-bg"
@@ -90,11 +117,11 @@
 
         <div class="bb-hero__media">
           <div class="bb-hero__media-main bb-ratio bb-ratio--4x5" data-bb-hero-media>
-            <img src="{{ asset('front/assets/images/restaurant-hero-dish.webp') }}" alt="Plat préparé à la minute servi en salle" width="1200" height="1400" fetchpriority="high" decoding="async">
+            <img src="{{ $urlHeroPlat }}" alt="Plat préparé à la minute servi en salle" width="1200" height="1400" fetchpriority="high" decoding="async">
           </div>
 
           <div class="bb-hero__media-sub bb-ratio bb-ratio--1x1" data-bb-hero-float>
-            <img src="{{ asset('front/assets/images/about-kitchen.webp') }}" alt="Équipe en cuisine préparant les commandes" width="1000" height="1000" loading="lazy" decoding="async">
+            <img src="{{ $urlHeroCuisine }}" alt="Équipe en cuisine préparant les commandes" width="1000" height="1000" loading="lazy" decoding="async">
           </div>
 
           <div class="bb-chip bb-chip--float" style="top:8%; left:-4%;" data-bb-hero-float>
@@ -144,16 +171,34 @@
 
   <!-- ==== 02. Parcours en salle & Identité du restaurant ============== -->
   <section id="parcours" class="bb-section" aria-labelledby="about-title">
+    @php
+      $cheminInterieur = $trouverImageLocale([
+          'front/assets/images/interieur.avif',
+          'front/assets/images/interieur.webp',
+          'front/assets/images/interieur.jpg',
+      ], 'front/assets/images/restaurant-interior.webp');
+
+      $cheminQrTable = $trouverImageLocale([
+          'front/assets/images/categories/qr.jpg',
+          'front/assets/images/categories/qr.jpeg',
+          'front/assets/images/categories/qr.png',
+          'front/assets/images/categories/qr.webp',
+          'front/assets/images/qr.jpg',
+          'front/assets/images/qr.jpeg',
+          'front/assets/images/qr.png',
+          'front/assets/images/qr.webp',
+      ], 'front/assets/images/fresh-ingredients.webp');
+    @endphp
     <div class="container">
       <div class="row align-items-center g-5">
 
         <div class="col-lg-6">
           <div class="position-relative">
             <div class="bb-ratio bb-ratio--4x3" style="border-radius:var(--bb-radius-xl); overflow:hidden;" data-bb-anim="clip">
-              <img src="{{ asset('front/assets/images/restaurant-interior.webp') }}" alt="Salle du restaurant prête pour le service" width="1200" height="800" loading="lazy" decoding="async">
+              <img src="{{ $cheminInterieur }}" alt="Salle du restaurant prête pour le service" width="1200" height="800" loading="lazy" decoding="async">
             </div>
             <div class="bb-ratio bb-ratio--1x1 d-none d-sm-block" style="position:absolute; right:-8px; bottom:-46px; width:44%; border-radius:var(--bb-radius-lg); overflow:hidden; border:10px solid var(--bb-white); box-shadow:var(--bb-shadow-md);" data-bb-anim="scale" data-bb-delay="0.15">
-              <img src="{{ asset('front/assets/images/fresh-ingredients.webp') }}" alt="Ingrédients frais sélectionnés pour la cuisine" width="1000" height="800" loading="lazy" decoding="async">
+              <img src="{{ $cheminQrTable }}" alt="Commande à table sur smartphone via QR code" width="1000" height="800" loading="lazy" decoding="async">
             </div>
             <div class="bb-ticket bb-ticket--about" data-bb-anim="left" data-bb-delay="0.2">
               <span class="bb-ticket__pin" aria-hidden="true"></span>
@@ -227,11 +272,67 @@
             $lienCategorie = session()->has('table_id')
               ? route('client.menu.categorie', $categorie)
               : '#parcours';
+
+            $slugCat = \Illuminate\Support\Str::slug($categorie->nom);
+            $fichiersParCategorie = [
+                'entrees' => [
+                    'front/assets/images/categories/entrees.webp',
+                    'front/assets/images/categories/Entrées.webp',
+                    'front/assets/images/categories/entrees.jpg',
+                    'front/assets/images/categories/entrees.jpeg',
+                    'front/assets/images/categories/entrees.png',
+                ],
+                'plats-principaux' => [
+                    'front/assets/images/categories/plats-principaux.webp',
+                    'front/assets/images/categories/Plats principaux.webp',
+                    'front/assets/images/categories/plats principaux.webp',
+                    'front/assets/images/categories/plats-principaux.jpg',
+                    'front/assets/images/categories/plats-principaux.jpeg',
+                    'front/assets/images/categories/plats-principaux.png',
+                ],
+                'desserts' => [
+                    'front/assets/images/categories/desserts.webp',
+                    'front/assets/images/categories/Desserts.webp',
+                    'front/assets/images/categories/desserts.jpg',
+                    'front/assets/images/categories/desserts.jpeg',
+                    'front/assets/images/categories/desserts.png',
+                ],
+                'boissons' => [
+                    'front/assets/images/categories/boissons.webp',
+                    'front/assets/images/categories/Boissons.webp',
+                    'front/assets/images/categories/boissons.jpg',
+                    'front/assets/images/categories/boissons.jpeg',
+                    'front/assets/images/categories/boissons.png',
+                ],
+            ];
+
+            $urlCategorieImage = asset('front/assets/images/category-burgers.webp');
+            $valeurCategorieImage = trim((string) ($categorie->image ?? $categorie->photo ?? ''));
+
+            if ($valeurCategorieImage !== '') {
+                if (\Illuminate\Support\Str::startsWith($valeurCategorieImage, ['http://', 'https://'])) {
+                    $urlCategorieImage = $valeurCategorieImage;
+                } else {
+                    $cheminCatNettoye = ltrim($valeurCategorieImage, '/');
+                    if (\Illuminate\Support\Str::startsWith($cheminCatNettoye, ['storage/', 'front/'])) {
+                        $urlCategorieImage = asset($cheminCatNettoye);
+                    } else {
+                        $urlCategorieImage = asset('storage/' . $cheminCatNettoye);
+                    }
+                }
+            } elseif (isset($fichiersParCategorie[$slugCat])) {
+                foreach ($fichiersParCategorie[$slugCat] as $cheminCandidat) {
+                    if (file_exists(public_path($cheminCandidat))) {
+                        $urlCategorieImage = asset($cheminCandidat);
+                        break;
+                    }
+                }
+            }
           @endphp
           <div class="col-6 col-md-4 col-lg-3">
             <a class="bb-category-card" href="{{ $lienCategorie }}" data-bb-anim="up">
               <span class="bb-category-card__media">
-                <img src="{{ asset('front/assets/images/category-burgers.webp') }}" alt="{{ $categorie->nom }}" width="500" height="500" loading="lazy" decoding="async">
+                <img src="{{ $urlCategorieImage }}" alt="{{ $categorie->nom }}" width="500" height="500" loading="lazy" decoding="async">
                 <span class="bb-category-card__tally" aria-hidden="true">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
               </span>
               <span class="bb-category-card__title">{{ $categorie->nom }}</span>
@@ -261,10 +362,27 @@
 
       <div class="row g-4" data-bb-anim-group="up">
         @forelse ($platsPhares as $plat)
+          @php
+            $valeurPhoto = trim((string) ($plat->photo ?? $plat->image ?? ''));
+            $fallbackPhoto = asset('front/assets/images/signature-burger.webp');
+
+            if ($valeurPhoto === '') {
+                $urlPhoto = $fallbackPhoto;
+            } elseif (\Illuminate\Support\Str::startsWith($valeurPhoto, ['http://', 'https://'])) {
+                $urlPhoto = $valeurPhoto;
+            } else {
+                $cheminNettoye = ltrim($valeurPhoto, '/');
+                if (\Illuminate\Support\Str::startsWith($cheminNettoye, ['storage/', 'front/'])) {
+                    $urlPhoto = asset($cheminNettoye);
+                } else {
+                    $urlPhoto = asset('storage/' . $cheminNettoye);
+                }
+            }
+          @endphp
           <div class="col-sm-6 col-lg-3">
             <article class="bb-dish-card" data-bb-anim="up">
               <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
-                <img src="{{ asset('front/assets/images/signature-burger.webp') }}" alt="{{ $plat->nom }}" width="800" height="800" loading="lazy" decoding="async">
+                <img src="{{ $urlPhoto }}" alt="{{ $plat->nom }}" width="800" height="800" loading="lazy" decoding="async">
               </div>
               @if ($plat->categorie)
                 <div class="bb-dish-card__badges">

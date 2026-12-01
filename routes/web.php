@@ -1,11 +1,15 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\CategorieController;
+use App\Http\Controllers\Admin\PlatController;
+use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\VerifierTableQr;
-use Illuminate\Support\Facades\Route;
 use App\Models\Categorie;
 use App\Models\Plat;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $ordreCategories = [
@@ -31,13 +35,22 @@ Route::get('/', function () {
         'platsPhares' => $platsPhares,
     ]);
 });
+
 Route::middleware(VerifierTableQr::class)->group(function () {
     Route::get('/table/{jeton}', [MenuController::class, 'show'])->name('client.menu.table');
     Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])->name('client.menu.categorie');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
+Route::get('/dashboard', function (Request $request) {
+    $user = $request->user();
+    $role = $user?->role instanceof \BackedEnum ? $user->role->value : ($user?->role ?? '');
+
+    return match ($role) {
+        'admin' => redirect()->route('admin.dashboard'),
+        'serveur' => redirect()->route('serveur.dashboard'),
+        'cuisinier' => redirect()->route('cuisinier.dashboard'),
+        default => view('dashboard'),
+    };
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -45,24 +58,38 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+        Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
+        Route::resource('categories', CategorieController::class)->except(['show']);
+
+        Route::resource('plats', PlatController::class)->except(['show']);
+        Route::patch('plats/{plat}/disponibilite', [PlatController::class, 'toggleDisponibilite'])
+            ->name('plats.toggle-disponibilite');
+
+        Route::get('tables', [TableRestaurantController::class, 'index'])->name('tables.index');
+        Route::post('tables', [TableRestaurantController::class, 'store'])->name('tables.store');
+        Route::get('tables/imprimer', [TableRestaurantController::class, 'imprimer'])->name('tables.print');
+        Route::post('tables/{table}/regenerer-qr', [TableRestaurantController::class, 'regenererQr'])->name('tables.regenerer-qr');
+        Route::get('tables/{table}/qr.svg', [TableRestaurantController::class, 'telechargerQr'])->name('tables.qr.svg');
+        Route::delete('tables/{table}', [TableRestaurantController::class, 'destroy'])->name('tables.destroy');
     });
 
 Route::middleware(['auth', 'role:serveur'])
     ->prefix('serveur')
     ->name('serveur.')
     ->group(function () {
-        Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+        Route::get('/dashboard', fn () => view('serveur.dashboard'))->name('dashboard');
     });
 
 Route::middleware(['auth', 'role:cuisinier'])
     ->prefix('cuisinier')
     ->name('cuisinier.')
     ->group(function () {
-        Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+        Route::get('/dashboard', fn () => view('cuisinier.index'))->name('dashboard');
     });
+
 require __DIR__.'/auth.php';
