@@ -276,30 +276,30 @@
             $slugCat = \Illuminate\Support\Str::slug($categorie->nom);
             $fichiersParCategorie = [
                 'entrees' => [
-                    'front/assets/images/categories/Entrées.webp',
                     'front/assets/images/categories/entrees.webp',
+                    'front/assets/images/categories/Entrées.webp',
                     'front/assets/images/categories/entrees.jpg',
                     'front/assets/images/categories/entrees.jpeg',
                     'front/assets/images/categories/entrees.png',
                 ],
                 'plats-principaux' => [
+                    'front/assets/images/categories/plats-principaux.webp',
                     'front/assets/images/categories/Plats principaux.webp',
                     'front/assets/images/categories/plats principaux.webp',
-                    'front/assets/images/categories/plats-principaux.webp',
                     'front/assets/images/categories/plats-principaux.jpg',
                     'front/assets/images/categories/plats-principaux.jpeg',
                     'front/assets/images/categories/plats-principaux.png',
                 ],
                 'desserts' => [
-                    'front/assets/images/categories/Desserts.webp',
                     'front/assets/images/categories/desserts.webp',
+                    'front/assets/images/categories/Desserts.webp',
                     'front/assets/images/categories/desserts.jpg',
                     'front/assets/images/categories/desserts.jpeg',
                     'front/assets/images/categories/desserts.png',
                 ],
                 'boissons' => [
-                    'front/assets/images/categories/Boissons.webp',
                     'front/assets/images/categories/boissons.webp',
+                    'front/assets/images/categories/Boissons.webp',
                     'front/assets/images/categories/boissons.jpg',
                     'front/assets/images/categories/boissons.jpeg',
                     'front/assets/images/categories/boissons.png',
