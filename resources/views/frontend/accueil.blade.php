@@ -269,9 +269,7 @@
       <div class="row g-4 justify-content-center" data-bb-anim-group="up">
         @foreach ($categories as $index => $categorie)
           @php
-            $lienCategorie = session()->has('table_id')
-              ? route('client.menu.categorie', $categorie)
-              : '#parcours';
+            $lienCategorie = route('client.menu.categorie', $categorie);
 
             $slugCat = \Illuminate\Support\Str::slug($categorie->nom);
             $fichiersParCategorie = [
