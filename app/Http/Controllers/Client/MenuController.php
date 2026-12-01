@@ -36,7 +36,6 @@ class MenuController extends Controller
 
         $categories = $this->categoriesOrdonnees();
 
-        // Adapte 'categorie_id' si ta clé étrangère dans la table plats porte un autre nom
         $plats = Plat::query()
             ->with('allergenes')
             ->where('categorie_id', $categorie->id)

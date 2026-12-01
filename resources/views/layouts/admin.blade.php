@@ -418,10 +418,7 @@
             </nav>
         </div>
 
-        <div class="admin-sidebar__bottom">
-            <div>GUSTO · Back-office</div>
-            <div>{{ now()->timezone('Africa/Abidjan')->format('d/m/Y') }}</div>
-        </div>
+        
     </aside>
 
     <div class="admin-shell">
