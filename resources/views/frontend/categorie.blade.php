@@ -2,6 +2,103 @@
 
 @section('title', $categorie->nom . ' — GUSTO')
 
+@push('styles')
+<style>
+  :root {
+    --cat-card-bg: rgba(28, 25, 22, 0.88);
+    --cat-card-foot-bg: rgba(44, 39, 34, 0.90);
+    --cat-card-border: rgba(250, 245, 236, 0.16);
+    --cat-ink: #f7f2e8;
+    --cat-muted: #d5cbc0;
+    --cat-outline-bg: rgba(255, 250, 242, 0.92);
+    --cat-outline-ink: #1c1815;
+  }
+
+  html[data-theme="light"] {
+    --cat-card-bg: rgba(255, 255, 255, 0.88);
+    --cat-card-foot-bg: rgba(248, 243, 234, 0.92);
+    --cat-card-border: rgba(28, 24, 21, 0.12);
+    --cat-ink: #1c1815;
+    --cat-muted: #5e554b;
+    --cat-outline-bg: rgba(255, 255, 255, 0.92);
+    --cat-outline-ink: #1c1815;
+  }
+
+  main,
+  section,
+  .bb-section,
+  .bb-bg-cream,
+  [class*="bg-white"],
+  [class*="bg-cream"],
+  [class*="bg-light"] {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  .gusto-cat-muted {
+    color: var(--cat-muted) !important;
+  }
+
+  .gusto-cat-dish-card {
+    background: var(--cat-card-bg) !important;
+    border: 1px solid var(--cat-card-border) !important;
+    border-radius: 16px;
+    padding: 0.9rem;
+    color: var(--cat-ink);
+  }
+
+  .gusto-cat-touch-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .gusto-cat-nav {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.35rem;
+    scrollbar-width: thin;
+  }
+
+  .gusto-cat-nav .bb-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  html[data-theme="dark"] .bb-section-head__title,
+  html[data-theme="dark"] h1,
+  html[data-theme="dark"] .bb-dish-card__title {
+    color: var(--cat-ink) !important;
+  }
+
+  html[data-theme="dark"] .bb-dish-card__text,
+  html[data-theme="dark"] .bb-dish-card__foot .text-muted {
+    color: var(--cat-muted) !important;
+  }
+
+  html[data-theme="dark"] .bb-dish-card__foot {
+    background: var(--cat-card-foot-bg) !important;
+    border-top: 1px solid var(--cat-card-border) !important;
+    border-radius: 12px;
+    padding: 0.65rem 0.8rem;
+  }
+
+  html[data-theme="dark"] .bb-btn--outline {
+    background-color: var(--cat-outline-bg) !important;
+    color: var(--cat-outline-ink) !important;
+    border-color: rgba(255, 250, 242, 0.75) !important;
+  }
+
+  @media (max-width: 575.98px) {
+    .bb-section {
+      padding-top: 2rem !important;
+      padding-bottom: 2rem !important;
+    }
+  }
+</style>
+@endpush
+
 @section('content')
   <section class="bb-section bb-bg-cream py-5">
     <div class="container">
@@ -15,18 +112,19 @@
           <h1 class="bb-section-head__title mb-0">{{ $categorie->nom }}</h1>
         </div>
 
-        <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline">
+        <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline gusto-cat-touch-btn">
           <i class="bi bi-arrow-left" aria-hidden="true"></i>
           <span>Toutes les catégories</span>
         </a>
       </div>
 
       <!-- Barre de navigation rapide entre catégories -->
-      <div class="d-flex flex-wrap gap-2 mb-5">
+      <div class="d-flex gap-2 mb-4 mb-md-5 gusto-cat-nav" role="navigation" aria-label="Autres catégories">
         @foreach ($categories as $cat)
           <a
             href="{{ route('client.menu.categorie', $cat) }}"
-            class="bb-btn bb-btn--sm {{ $cat->id === $categorie->id ? '' : 'bb-btn--outline' }}"
+            class="bb-btn bb-btn--sm gusto-cat-touch-btn {{ $cat->id === $categorie->id ? '' : 'bb-btn--outline' }}"
+            @if ($cat->id === $categorie->id) aria-current="page" @endif
           >
             {{ $cat->nom }}
           </a>
@@ -34,7 +132,7 @@
       </div>
 
       <!-- Liste des plats / boissons / desserts de cette catégorie -->
-      <div class="row g-4 gy-5">
+      <div class="row g-3 g-md-4 gy-4 gy-md-5">
         @forelse ($plats as $plat)
           @php
             $listeAllergenes = $plat->allergenes instanceof \Illuminate\Support\Collection
@@ -43,7 +141,7 @@
           @endphp
 
           <div class="col-12 col-sm-6 col-lg-4">
-            <article class="bb-dish-card h-100 d-flex flex-column">
+            <article class="bb-dish-card gusto-cat-dish-card h-100 d-flex flex-column">
               <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
                 <img
                   src="{{ !empty($plat->image) ? asset('front/assets/images/' . $plat->image) : asset('front/assets/images/signature-burger.webp') }}"
@@ -58,11 +156,11 @@
               <h2 class="bb-dish-card__title mt-3">{{ $plat->nom }}</h2>
 
               @if (!empty($plat->description))
-                <p class="bb-dish-card__text">{{ $plat->description }}</p>
+                <p class="bb-dish-card__text gusto-cat-muted">{{ $plat->description }}</p>
               @endif
 
               @if ($listeAllergenes !== '')
-                <p class="small text-muted mb-3">
+                <p class="small gusto-cat-muted mb-3">
                   <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : {{ $listeAllergenes }}
                 </p>
               @endif
@@ -71,13 +169,13 @@
                 <p class="bb-price mb-0">
                   <span class="bb-price__now">{{ number_format($plat->prix, 0, ',', ' ') }} FCFA</span>
                 </p>
-                <span class="small fw-semibold text-muted">Table {{ $table->numero }}</span>
+                <span class="small fw-semibold gusto-cat-muted">Table {{ $table->numero }}</span>
               </div>
             </article>
           </div>
         @empty
           <div class="col-12">
-            <div class="alert alert-light border text-center mb-0">
+            <div class="gusto-cat-dish-card text-center mb-0">
               Aucun produit disponible dans la catégorie <strong>{{ $categorie->nom }}</strong> pour le moment.
             </div>
           </div>

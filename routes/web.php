@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\PlatController;
+use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\VerifierTableQr;
@@ -68,6 +69,13 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('plats', PlatController::class)->except(['show']);
         Route::patch('plats/{plat}/disponibilite', [PlatController::class, 'toggleDisponibilite'])
             ->name('plats.toggle-disponibilite');
+
+        Route::get('tables', [TableRestaurantController::class, 'index'])->name('tables.index');
+        Route::post('tables', [TableRestaurantController::class, 'store'])->name('tables.store');
+        Route::get('tables/imprimer', [TableRestaurantController::class, 'imprimer'])->name('tables.print');
+        Route::post('tables/{table}/regenerer-qr', [TableRestaurantController::class, 'regenererQr'])->name('tables.regenerer-qr');
+        Route::get('tables/{table}/qr.svg', [TableRestaurantController::class, 'telechargerQr'])->name('tables.qr.svg');
+        Route::delete('tables/{table}', [TableRestaurantController::class, 'destroy'])->name('tables.destroy');
     });
 
 Route::middleware(['auth', 'role:serveur'])
