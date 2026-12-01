@@ -100,6 +100,51 @@
 @endpush
 
 @section('content')
+  @php
+    $slugCat = \Illuminate\Support\Str::slug($categorie->nom);
+    $fichiersParCategorie = [
+        'entrees' => [
+            'front/assets/images/categories/Entrées.webp',
+            'front/assets/images/categories/entrees.webp',
+            'front/assets/images/categories/entrees.jpg',
+            'front/assets/images/categories/entrees.jpeg',
+            'front/assets/images/categories/entrees.png',
+        ],
+        'plats-principaux' => [
+            'front/assets/images/categories/Plats principaux.webp',
+            'front/assets/images/categories/plats principaux.webp',
+            'front/assets/images/categories/plats-principaux.webp',
+            'front/assets/images/categories/plats-principaux.jpg',
+            'front/assets/images/categories/plats-principaux.jpeg',
+            'front/assets/images/categories/plats-principaux.png',
+        ],
+        'desserts' => [
+            'front/assets/images/categories/Desserts.webp',
+            'front/assets/images/categories/desserts.webp',
+            'front/assets/images/categories/desserts.jpg',
+            'front/assets/images/categories/desserts.jpeg',
+            'front/assets/images/categories/desserts.png',
+        ],
+        'boissons' => [
+            'front/assets/images/categories/Boissons.webp',
+            'front/assets/images/categories/boissons.webp',
+            'front/assets/images/categories/boissons.jpg',
+            'front/assets/images/categories/boissons.jpeg',
+            'front/assets/images/categories/boissons.png',
+        ],
+    ];
+
+    $fallbackPhoto = asset('front/assets/images/signature-burger.webp');
+    if (isset($fichiersParCategorie[$slugCat])) {
+        foreach ($fichiersParCategorie[$slugCat] as $cheminCandidat) {
+            if (file_exists(public_path($cheminCandidat))) {
+                $fallbackPhoto = asset($cheminCandidat);
+                break;
+            }
+        }
+    }
+  @endphp
+
   <section class="bb-section bb-bg-cream py-5">
     <div class="container">
       <!-- En-tête de la catégorie -->
@@ -138,13 +183,28 @@
             $listeAllergenes = $plat->allergenes instanceof \Illuminate\Support\Collection
                 ? $plat->allergenes->pluck('nom')->filter()->implode(', ')
                 : (is_string($plat->allergenes) ? $plat->allergenes : '');
+
+            $valeurPhoto = trim((string) ($plat->photo ?? $plat->image ?? ''));
+
+            if ($valeurPhoto === '') {
+                $urlPhoto = $fallbackPhoto;
+            } elseif (\Illuminate\Support\Str::startsWith($valeurPhoto, ['http://', 'https://'])) {
+                $urlPhoto = $valeurPhoto;
+            } else {
+                $cheminNettoye = ltrim($valeurPhoto, '/');
+                if (\Illuminate\Support\Str::startsWith($cheminNettoye, ['storage/', 'front/'])) {
+                    $urlPhoto = asset($cheminNettoye);
+                } else {
+                    $urlPhoto = asset('storage/' . $cheminNettoye);
+                }
+            }
           @endphp
 
           <div class="col-12 col-sm-6 col-lg-4">
             <article class="bb-dish-card gusto-cat-dish-card h-100 d-flex flex-column">
               <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
                 <img
-                  src="{{ !empty($plat->image) ? asset('front/assets/images/' . $plat->image) : asset('front/assets/images/signature-burger.webp') }}"
+                  src="{{ $urlPhoto }}"
                   alt="{{ $plat->nom }}"
                   width="800"
                   height="800"

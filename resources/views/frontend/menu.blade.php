@@ -3,6 +3,68 @@
 @section('title', 'Menu — GUSTO')
 
 @section('content')
+  @php
+    $fichiersParCategorie = [
+        'entrees' => [
+            'front/assets/images/categories/Entrées.webp',
+            'front/assets/images/categories/entrees.webp',
+            'front/assets/images/categories/entrees.jpg',
+            'front/assets/images/categories/entrees.jpeg',
+            'front/assets/images/categories/entrees.png',
+        ],
+        'plats-principaux' => [
+            'front/assets/images/categories/Plats principaux.webp',
+            'front/assets/images/categories/plats principaux.webp',
+            'front/assets/images/categories/plats-principaux.webp',
+            'front/assets/images/categories/plats-principaux.jpg',
+            'front/assets/images/categories/plats-principaux.jpeg',
+            'front/assets/images/categories/plats-principaux.png',
+        ],
+        'desserts' => [
+            'front/assets/images/categories/Desserts.webp',
+            'front/assets/images/categories/desserts.webp',
+            'front/assets/images/categories/desserts.jpg',
+            'front/assets/images/categories/desserts.jpeg',
+            'front/assets/images/categories/desserts.png',
+        ],
+        'boissons' => [
+            'front/assets/images/categories/Boissons.webp',
+            'front/assets/images/categories/boissons.webp',
+            'front/assets/images/categories/boissons.jpg',
+            'front/assets/images/categories/boissons.jpeg',
+            'front/assets/images/categories/boissons.png',
+        ],
+    ];
+
+    $resoudreImageCategorie = function ($categorie, string $fallbackParDefaut) use ($fichiersParCategorie): string {
+        $valeur = trim((string) ($categorie->image ?? $categorie->photo ?? ''));
+
+        if ($valeur !== '') {
+            if (\Illuminate\Support\Str::startsWith($valeur, ['http://', 'https://'])) {
+                return $valeur;
+            }
+            $nettoye = ltrim($valeur, '/');
+            if (\Illuminate\Support\Str::startsWith($nettoye, ['storage/', 'front/'])) {
+                return asset($nettoye);
+            }
+            return asset('storage/' . $nettoye);
+        }
+
+        $slugCat = \Illuminate\Support\Str::slug($categorie->nom ?? '');
+        if (isset($fichiersParCategorie[$slugCat])) {
+            foreach ($fichiersParCategorie[$slugCat] as $cheminCandidat) {
+                if (file_exists(public_path($cheminCandidat))) {
+                    return asset($cheminCandidat);
+                }
+            }
+        }
+
+        return $fallbackParDefaut;
+    };
+
+    $categoriesParId = collect($categories)->keyBy('id');
+  @endphp
+
   <style>
     html,
     body {
@@ -52,12 +114,16 @@
 
       <div class="row g-4 g-lg-5 justify-content-center" data-bb-anim-group="up">
         @forelse ($categories as $index => $categorie)
+          @php
+            $urlCategorieImage = $resoudreImageCategorie($categorie, asset('front/assets/images/category-burgers.webp'));
+          @endphp
+
           <div class="col-12 col-sm-6 col-md-4 col-lg-3 px-3">
             <a class="bb-category-card d-block h-100 w-100" style="max-width: 100%;" href="{{ route('client.menu.categorie', $categorie) }}" data-bb-anim="up">
               <span class="bb-category-card__media d-block w-100">
                 <img
                   class="w-100"
-                  src="{{ !empty($categorie->image) ? asset('front/assets/images/' . $categorie->image) : asset('front/assets/images/category-burgers.webp') }}"
+                  src="{{ $urlCategorieImage }}"
                   alt="{{ $categorie->nom }}"
                   width="500"
                   height="500"
@@ -105,13 +171,33 @@
             $listeAllergenes = $plat->allergenes instanceof \Illuminate\Support\Collection
                 ? $plat->allergenes->pluck('nom')->filter()->implode(', ')
                 : (is_string($plat->allergenes) ? $plat->allergenes : '');
+
+            $categorieDuPlat = $plat->categorie ?? $categoriesParId->get($plat->categorie_id);
+            $fallbackPlat = $categorieDuPlat
+                ? $resoudreImageCategorie($categorieDuPlat, asset('front/assets/images/signature-burger.webp'))
+                : asset('front/assets/images/signature-burger.webp');
+
+            $valeurPhoto = trim((string) ($plat->photo ?? $plat->image ?? ''));
+
+            if ($valeurPhoto === '') {
+                $urlPhoto = $fallbackPlat;
+            } elseif (\Illuminate\Support\Str::startsWith($valeurPhoto, ['http://', 'https://'])) {
+                $urlPhoto = $valeurPhoto;
+            } else {
+                $cheminNettoye = ltrim($valeurPhoto, '/');
+                if (\Illuminate\Support\Str::startsWith($cheminNettoye, ['storage/', 'front/'])) {
+                    $urlPhoto = asset($cheminNettoye);
+                } else {
+                    $urlPhoto = asset('storage/' . $cheminNettoye);
+                }
+            }
           @endphp
 
           <div class="col-12 col-sm-6 col-lg-4">
             <article class="bb-dish-card h-100 d-flex flex-column" data-bb-anim="up">
               <div class="bb-dish-card__media bb-ratio bb-ratio--1x1">
                 <img
-                  src="{{ !empty($plat->image) ? asset('front/assets/images/' . $plat->image) : asset('front/assets/images/signature-burger.webp') }}"
+                  src="{{ $urlPhoto }}"
                   alt="{{ $plat->nom }}"
                   width="800"
                   height="800"
