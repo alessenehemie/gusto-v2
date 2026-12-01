@@ -1,47 +1,173 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Connexion personnel — GUSTO</title>
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+    <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/fonts.css') }}">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+    <style>
+        :root {
+            --gusto-bg: #13110f;
+            --gusto-surface: #1f1b17;
+            --gusto-surface-2: #28231e;
+            --gusto-ink: #f7f2e8;
+            --gusto-muted: #b4aba0;
+            --gusto-border: rgba(250, 245, 236, 0.14);
+            --gusto-accent: #e64a19;
+            --gusto-accent-hover: #c83b10;
+            --gusto-hero-bg: url("{{ asset('front/assets/images/hero.jpg') }}");
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--gusto-bg);
+            background-image:
+                linear-gradient(180deg, rgba(19, 17, 15, 0.68) 0%, rgba(19, 17, 15, 0.88) 100%),
+                var(--gusto-hero-bg);
+            background-size: cover;
+            background-position: center;
+            color: var(--gusto-ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .gusto-login-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--gusto-surface);
+            border: 1px solid var(--gusto-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .gusto-login-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: var(--gusto-ink);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .gusto-login-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--gusto-accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-control {
+            background-color: var(--gusto-surface-2);
+            border-color: var(--gusto-border);
+            color: var(--gusto-ink);
+            min-height: 44px;
+        }
+
+        .form-control:focus {
+            background-color: var(--gusto-surface-2);
+            border-color: var(--gusto-accent);
+            color: var(--gusto-ink);
+            box-shadow: 0 0 0 0.2rem rgba(230, 74, 25, 0.25);
+        }
+
+        .btn-gusto {
+            background-color: var(--gusto-accent);
+            border-color: var(--gusto-accent);
+            color: #fff;
+            font-weight: 600;
+            min-height: 44px;
+        }
+
+        .btn-gusto:hover,
+        .btn-gusto:focus {
+            background-color: var(--gusto-accent-hover);
+            border-color: var(--gusto-accent-hover);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="gusto-login-card">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <a href="{{ url('/') }}" class="gusto-login-brand">
+                <span class="gusto-login-badge"><i class="bi bi-fire" aria-hidden="true"></i></span>
+                <span>GUSTO</span>
+            </a>
+            <a href="{{ url('/') }}" class="text-decoration-none small" style="color: var(--gusto-muted);">
+                ← Vitrine
+            </a>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <h1 class="h5 fw-bold mb-1">Connexion personnel</h1>
+        <p class="small mb-4" style="color: var(--gusto-muted);">
+            Accès réservé à l'administration, la salle et la cuisine.
+        </p>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+        @if (session('status'))
+            <div class="alert alert-success py-2 small mb-3" role="status">
+                {{ session('status') }}
+            </div>
+        @endif
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
 
-        <!-- Remember Me -->
-        {{-- <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div> --}}
+            <div class="mb-3">
+                <label for="email" class="form-label small fw-semibold">Adresse e-mail</label>
+                <input id="email"
+                       type="email"
+                       name="email"
+                       value="{{ old('email') }}"
+                       class="form-control @error('email') is-invalid @enderror"
+                       required
+                       autofocus
+                       autocomplete="username">
+                @error('email')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+            <div class="mb-3">
+                <label for="password" class="form-label small fw-semibold">Mot de passe</label>
+                <input id="password"
+                       type="password"
+                       name="password"
+                       class="form-control @error('password') is-invalid @enderror"
+                       required
+                       autocomplete="current-password">
+                @error('password')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+            <div class="d-flex align-items-center justify-content-between gap-2 mt-4">
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="small text-decoration-none" style="color: var(--gusto-muted);">
+                        Mot de passe oublié ?
+                    </a>
+                @else
+                    <span></span>
+                @endif
+
+                <button type="submit" class="btn btn-gusto px-4">
+                    Se connecter
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Écran Cuisine') — GUSTO</title>
+
+    <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/responsive.css') }}">
+
+    <style>
+        :root {
+            --gusto-bg: #11100e;
+            --gusto-surface: #1b1916;
+            --gusto-surface-2: #25221d;
+            --gusto-cream: #faf5ec;
+            --gusto-ink: #f8f4ec;
+            --gusto-muted: #b8afa3;
+            --gusto-border: rgba(250, 245, 236, 0.14);
+            --gusto-accent: #e64a19;
+            --gusto-gold: #f2b138;
+            --gusto-ok: #2ea043;
+            --gusto-warn: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.gusto-cuisine-body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--gusto-bg);
+            color: var(--gusto-ink);
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Bandeau grand écran cuisine */
+        .cuisine-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(17, 16, 14, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--gusto-border);
+        }
+
+        .cuisine-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            color: var(--gusto-ink);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.01em;
+        }
+
+        .cuisine-brand__badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--gusto-accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .cuisine-role-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #fff;
+            background: rgba(230, 74, 25, 0.22);
+            border: 1px solid rgba(230, 74, 25, 0.5);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .cuisine-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            overflow-x: auto;
+        }
+
+        .cuisine-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 46px;
+            padding: 0.55rem 1rem;
+            border-radius: 10px;
+            color: var(--gusto-muted);
+            text-decoration: none;
+            font-size: 0.96rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cuisine-nav-link:hover {
+            color: var(--gusto-ink);
+            background: var(--gusto-surface);
+        }
+
+        .cuisine-nav-link.is-active {
+            color: #fff;
+            background: var(--gusto-accent);
+            border-color: var(--gusto-accent);
+        }
+
+        .cuisine-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .cuisine-clock {
+            font-variant-numeric: tabular-nums;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--gusto-gold);
+            background: var(--gusto-surface);
+            border: 1px solid var(--gusto-border);
+            padding: 0.4rem 0.85rem;
+            border-radius: 10px;
+        }
+
+        .cuisine-live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gusto-ink);
+            padding: 0.4rem 0.75rem;
+            border-radius: 999px;
+            background: var(--gusto-surface);
+            border: 1px solid var(--gusto-border);
+        }
+
+        .cuisine-live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--gusto-ok);
+            box-shadow: 0 0 10px rgba(46, 160, 67, 0.8);
+        }
+
+        .cuisine-btn-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 46px;
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            background: var(--gusto-surface);
+            color: var(--gusto-ink);
+            border: 1px solid var(--gusto-border);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cuisine-btn-logout:hover {
+            background: var(--gusto-surface-2);
+            border-color: rgba(230, 74, 25, 0.55);
+        }
+
+        /* Zone grand écran pleine largeur */
+        .cuisine-main {
+            flex: 1 0 auto;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .cuisine-flash {
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 1rem;
+            font-size: 0.98rem;
+            font-weight: 600;
+            border: 1px solid var(--gusto-border);
+            background: var(--gusto-surface);
+            color: var(--gusto-ink);
+        }
+
+        .cuisine-flash--success {
+            border-color: rgba(46, 160, 67, 0.5);
+            background: rgba(46, 160, 67, 0.14);
+        }
+
+        .cuisine-flash--error {
+            border-color: rgba(230, 74, 25, 0.6);
+            background: rgba(230, 74, 25, 0.16);
+        }
+
+        .cuisine-footer {
+            padding: 0.7rem 1.5rem;
+            border-top: 1px solid var(--gusto-border);
+            color: var(--gusto-muted);
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .cuisine-topbar {
+                flex-wrap: wrap;
+                padding: 0.7rem 1rem;
+            }
+            .cuisine-nav {
+                order: 3;
+                width: 100%;
+            }
+            .cuisine-main {
+                padding: 1rem;
+            }
+        }
+    </style>
+
+    @stack('styles')
+</head>
+<body class="gusto-cuisine-body">
+    <header class="cuisine-topbar">
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url('/') }}" class="cuisine-brand">
+                <span class="cuisine-brand__badge"><i class="bi bi-fire" aria-hidden="true"></i></span>
+                <span>GUSTO</span>
+            </a>
+            <span class="cuisine-role-pill">Cuisine</span>
+        </div>
+
+        <nav class="cuisine-nav" aria-label="Navigation cuisine">
+            @if (Route::has('cuisine.commandes.index'))
+                <a href="{{ route('cuisine.commandes.index') }}"
+                   class="cuisine-nav-link {{ request()->routeIs('cuisine.commandes.*') ? 'is-active' : '' }}">
+                    <i class="bi bi-kanban" aria-hidden="true"></i>
+                    <span>Bons de préparation</span>
+                </a>
+            @endif
+
+            @if (Route::has('cuisine.historique'))
+                <a href="{{ route('cuisine.historique') }}"
+                   class="cuisine-nav-link {{ request()->routeIs('cuisine.historique') ? 'is-active' : '' }}">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    <span>Plats envoyés</span>
+                </a>
+            @endif
+
+            @if (Route::has('dashboard'))
+                <a href="{{ route('dashboard') }}"
+                   class="cuisine-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            @endif
+        </nav>
+
+        <div class="cuisine-actions">
+            @stack('header-actions')
+
+            <div class="cuisine-clock" id="gusto-cuisine-clock" aria-label="Heure actuelle">
+                {{ now()->timezone('Africa/Abidjan')->format('H:i:s') }}
+            </div>
+
+            <div class="cuisine-live-indicator" title="Actualisation automatique < 3s">
+                <span class="cuisine-live-dot" aria-hidden="true"></span>
+                <span>Flux actif</span>
+            </div>
+
+            @auth
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="cuisine-btn-logout" title="Déconnexion poste cuisine">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        <span class="d-none d-md-inline">{{ auth()->user()->name }}</span>
+                    </button>
+                </form>
+            @endauth
+        </div>
+    </header>
+
+    <main class="cuisine-main">
+        @if (session('status'))
+            <div class="cuisine-flash cuisine-flash--success" role="status">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="cuisine-flash cuisine-flash--error" role="alert">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if (isset($slot))
+            {{ $slot }}
+        @else
+            @yield('content')
+        @endif
+    </main>
+
+    <footer class="cuisine-footer">
+        <span>GUSTO · Poste Cuisine (KDS)</span>
+        <span>Synchronisation automatique en salle</span>
+    </footer>
+
+    <script src="{{ asset('front/assets/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        window.GustoCuisine = {
+            csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        };
+
+        (function () {
+            const clockEl = document.getElementById('gusto-cuisine-clock');
+            if (!clockEl) return;
+            setInterval(() => {
+                const now = new Date();
+                clockEl.textContent = now.toLocaleTimeString('fr-FR', {
+                    timeZone: 'Africa/Abidjan',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }, 1000);
+        })();
+    </script>
+    @stack('scripts')
+</body>
+</html>

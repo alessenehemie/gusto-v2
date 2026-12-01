@@ -1,16 +1,75 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Client\MenuController;
+use App\Http\Controllers\Admin\CategorieController;
+use App\Http\Controllers\Admin\PlatController;
+use App\Http\Middleware\VerifierTableQr;
 use Illuminate\Support\Facades\Route;
+use App\Models\Categorie;
+use App\Models\Plat;
 
-//ls pages publiques de mon site
 Route::get('/', function () {
-    return view('frontend.accueil');
+    $ordreCategories = [
+        'Entrées' => 1,
+        'Plats principaux' => 2,
+        'Desserts' => 3,
+        'Boissons' => 4,
+    ];
+
+    $categories = Categorie::all()->sortBy(function ($cat) use ($ordreCategories) {
+        return $ordreCategories[$cat->nom] ?? 99;
+    })->values();
+
+    $platsPhares = Plat::query()
+        ->with('categorie')
+        ->where('disponible', true)
+        ->orderBy('id')
+        ->take(4)
+        ->get();
+
+    return view('frontend.accueil', [
+        'categories' => $categories,
+        'platsPhares' => $platsPhares,
+    ]);
+});
+Route::middleware(VerifierTableQr::class)->group(function () {
+    Route::get('/table/{jeton}', [MenuController::class, 'show'])->name('client.menu.table');
+    Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])->name('client.menu.categorie');
 });
 
-Route::get('/menu', function () {
-    return view('frontend.menu');
-});
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/contact', function () {
-    return view('frontend.contact');
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+       Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
+        Route::resource('categories', CategorieController::class)->except(['show']);
+
+        Route::resource('plats', PlatController::class)->except(['show']);
+        Route::patch('plats/{plat}/disponibilite', [PlatController::class, 'toggleDisponibilite'])
+            ->name('plats.toggle-disponibilite');
+    });
+
+Route::middleware(['auth', 'role:serveur'])
+    ->prefix('serveur')
+    ->name('serveur.')
+    ->group(function () {
+        Route::get('/dashboard', fn () => view('serveur.dashboard'))->name('dashboard');
+    });
+
+Route::middleware(['auth', 'role:cuisinier'])
+    ->prefix('cuisinier')
+    ->name('cuisinier.')
+    ->group(function () {
+        Route::get('/dashboard', fn () => view('cuisinier.index'))->name('dashboard');
+    });
+require __DIR__.'/auth.php';

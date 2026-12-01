@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Salle & Tables') — GUSTO</title>
+
+    <link rel="stylesheet" href="{{ asset('front/assets/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('front/assets/css/responsive.css') }}">
+
+    <style>
+        :root {
+            --gusto-bg: #141210;
+            --gusto-surface: #1e1b18;
+            --gusto-surface-2: #27231f;
+            --gusto-cream: #faf5ec;
+            --gusto-ink: #f7f2e8;
+            --gusto-muted: #b5aca0;
+            --gusto-border: rgba(250, 245, 236, 0.12);
+            --gusto-accent: #e64a19;
+            --gusto-accent-hover: #c83b10;
+            --gusto-gold: #f2b138;
+            --gusto-ok: #2ea043;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.gusto-serveur-body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--gusto-bg);
+            color: var(--gusto-ink);
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Barre supérieure tablette */
+        .serveur-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem 1.25rem;
+            background: rgba(20, 18, 16, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--gusto-border);
+        }
+
+        .serveur-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: var(--gusto-ink);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: -0.01em;
+        }
+
+        .serveur-brand__badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--gusto-accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+        }
+
+        .serveur-role-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gusto-gold);
+            background: rgba(242, 177, 56, 0.12);
+            border: 1px solid rgba(242, 177, 56, 0.28);
+            padding: 0.22rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .serveur-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .serveur-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            min-height: 44px;
+            padding: 0.5rem 0.95rem;
+            border-radius: 10px;
+            color: var(--gusto-muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .serveur-nav-link:hover {
+            color: var(--gusto-ink);
+            background: var(--gusto-surface);
+        }
+
+        .serveur-nav-link.is-active {
+            color: #fff;
+            background: var(--gusto-accent);
+            border-color: var(--gusto-accent);
+        }
+
+        .serveur-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .serveur-live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            color: var(--gusto-muted);
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            background: var(--gusto-surface);
+            border: 1px solid var(--gusto-border);
+        }
+
+        .serveur-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gusto-ok);
+            box-shadow: 0 0 8px rgba(46, 160, 67, 0.7);
+        }
+
+        .serveur-user-meta {
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .serveur-user-name {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gusto-ink);
+        }
+
+        .serveur-user-zone {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--gusto-muted);
+        }
+
+        .serveur-btn-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 44px;
+            padding: 0.5rem 0.85rem;
+            border-radius: 10px;
+            background: var(--gusto-surface);
+            color: var(--gusto-ink);
+            border: 1px solid var(--gusto-border);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .serveur-btn-logout:hover {
+            background: var(--gusto-surface-2);
+            border-color: rgba(230, 74, 25, 0.5);
+        }
+
+        /* Zone principale */
+        .serveur-main {
+            flex: 1 0 auto;
+            padding: 1.25rem;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .serveur-flash {
+            border-radius: 12px;
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+            font-weight: 500;
+            border: 1px solid var(--gusto-border);
+            background: var(--gusto-surface);
+            color: var(--gusto-ink);
+        }
+
+        .serveur-flash--success {
+            border-color: rgba(46, 160, 67, 0.45);
+            background: rgba(46, 160, 67, 0.12);
+        }
+
+        .serveur-flash--error {
+            border-color: rgba(230, 74, 25, 0.55);
+            background: rgba(230, 74, 25, 0.14);
+        }
+
+        .serveur-footer {
+            padding: 0.75rem 1.25rem;
+            border-top: 1px solid var(--gusto-border);
+            color: var(--gusto-muted);
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .serveur-user-meta {
+                display: none;
+            }
+            .serveur-topbar {
+                flex-wrap: wrap;
+                padding: 0.65rem 0.9rem;
+            }
+            .serveur-nav {
+                order: 3;
+                width: 100%;
+                padding-top: 0.25rem;
+            }
+            .serveur-main {
+                padding: 0.9rem;
+            }
+        }
+    </style>
+
+    @stack('styles')
+</head>
+<body class="gusto-serveur-body">
+    <header class="serveur-topbar">
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url('/') }}" class="serveur-brand">
+                <span class="serveur-brand__badge"><i class="bi bi-fire" aria-hidden="true"></i></span>
+                <span>GUSTO</span>
+            </a>
+            <span class="serveur-role-pill">Salle</span>
+        </div>
+
+        <nav class="serveur-nav" aria-label="Navigation serveur">
+            @if (Route::has('serveur.tables.index'))
+                <a href="{{ route('serveur.tables.index') }}"
+                   class="serveur-nav-link {{ request()->routeIs('serveur.tables.*') ? 'is-active' : '' }}">
+                    <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+                    <span>Tables</span>
+                </a>
+            @endif
+
+            @if (Route::has('serveur.commandes.index'))
+                <a href="{{ route('serveur.commandes.index') }}"
+                   class="serveur-nav-link {{ request()->routeIs('serveur.commandes.*') ? 'is-active' : '' }}">
+                    <i class="bi bi-receipt" aria-hidden="true"></i>
+                    <span>Commandes</span>
+                </a>
+            @endif
+
+            @if (Route::has('dashboard'))
+                <a href="{{ route('dashboard') }}"
+                   class="serveur-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                    <span>Tableau de bord</span>
+                </a>
+            @endif
+        </nav>
+
+        <div class="serveur-actions">
+            @stack('header-actions')
+
+            <div class="serveur-live-indicator" title="Synchronisation salle active">
+                <span class="serveur-live-dot" aria-hidden="true"></span>
+                <span>En direct</span>
+            </div>
+
+            @auth
+                <div class="serveur-user-meta">
+                    <span class="serveur-user-name">{{ auth()->user()->name }}</span>
+                    <span class="serveur-user-zone">Poste salle</span>
+                </div>
+
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="serveur-btn-logout" title="Déconnexion">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline">Quitter</span>
+                    </button>
+                </form>
+            @endauth
+        </div>
+    </header>
+
+    <main class="serveur-main">
+        @if (session('status'))
+            <div class="serveur-flash serveur-flash--success" role="status">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="serveur-flash serveur-flash--error" role="alert">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if (isset($slot))
+            {{ $slot }}
+        @else
+            @yield('content')
+        @endif
+    </main>
+
+    <footer class="serveur-footer">
+        <span>GUSTO · Service en salle</span>
+        <span>{{ now()->timezone('Africa/Abidjan')->format('d/m/Y') }}</span>
+    </footer>
+
+    <script src="{{ asset('front/assets/js/bootstrap.bundle.min.js') }}"></script>
+    <script>
+        window.GustoServeur = {
+            csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        };
+    </script>
+    @stack('scripts')
+</body>
+</html>
