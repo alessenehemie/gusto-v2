@@ -5,12 +5,16 @@
 
         <!-- Colonne Marque & Réseaux -->
         <div class="col-lg-4">
-          <a class="bb-logo mb-4" href="#categories" aria-label="GUSTO - Retour en haut de la carte">
+          <a class="bb-logo mb-4" href="{{ isset($table) ? '#categories' : url('/#categories') }}" aria-label="GUSTO - Retour en haut de la carte">
             <img class="bb-logo__mark" src="{{ asset('front/assets/images/babuka-logo-mark.svg') }}" alt="Logo GUSTO" width="48" height="48">
             <span class="bb-logo__text">GUS<span>TO</span></span>
           </a>
           <p class="bb-footer__about">
-            Service en salle à la <strong>Table {{ $table->numero }}</strong> : consultez la carte, composez votre commande et suivez sa préparation avec l'équipe de salle et de cuisine.
+            @isset($table)
+              Service en salle à la <strong>Table {{ $table->numero }}</strong> : consultez la carte, composez votre commande et suivez sa préparation avec l'équipe de salle et de cuisine.
+            @else
+              Aperçu de la carte GUSTO : découvrez nos catégories, nos plats et nos allergènes avant de scanner le QR code de votre table en salle.
+            @endisset
           </p>
           <ul class="bb-socials bb-socials--ghost" aria-label="Réseaux sociaux">
             <li><a href="#" target="_blank" rel="noopener noreferrer" aria-label="GUSTO sur Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a></li>
@@ -24,22 +28,36 @@
         <div class="col-6 col-lg-2">
           <h2 class="bb-footer__title">La Carte</h2>
           <ul class="bb-footer__list">
-            <li><a href="#categories">Catégories</a></li>
-            <li><a href="#carte">Aperçu de la Carte</a></li>
-            <li><a href="#panier">Mon Panier</a></li>
-            <li><a href="#infos">Infos &amp; Horaires</a></li>
+            <li><a href="{{ isset($table) ? '#categories' : url('/#categories') }}">Catégories</a></li>
+            <li><a href="{{ isset($table) ? '#carte' : url('/#carte') }}">Aperçu de la Carte</a></li>
+            @isset($table)
+              <li><a href="#panier">Mon Panier</a></li>
+            @else
+              <li><a href="{{ url('/#parcours') }}">Commander à table</a></li>
+            @endisset
+            <li><a href="{{ isset($table) ? '#infos' : '#infos' }}">Infos &amp; Horaires</a></li>
           </ul>
         </div>
 
-        <!-- Colonne Service en Salle -->
+        <!-- Colonne Service en Salle / Mode Vitrine -->
         <div class="col-6 col-lg-2">
-          <h2 class="bb-footer__title">Table {{ $table->numero }}</h2>
-          <ul class="bb-footer__list">
-            <li><a href="#categories">Table {{ $table->numero }} active</a></li>
-            <li><a href="#carte">Allergènes &amp; Plats</a></li>
-            <li><a href="#panier">Commande en cours</a></li>
-            <li><a href="#infos">Moyens de paiement</a></li>
-          </ul>
+          @isset($table)
+            <h2 class="bb-footer__title">Table {{ $table->numero }}</h2>
+            <ul class="bb-footer__list">
+              <li><a href="#categories">Table {{ $table->numero }} active</a></li>
+              <li><a href="#carte">Allergènes &amp; Plats</a></li>
+              <li><a href="#panier">Commande en cours</a></li>
+              <li><a href="#infos">Moyens de paiement</a></li>
+            </ul>
+          @else
+            <h2 class="bb-footer__title">Mode Vitrine</h2>
+            <ul class="bb-footer__list">
+              <li><a href="{{ url('/#categories') }}">Explorer la carte</a></li>
+              <li><a href="{{ url('/#parcours') }}">Scanner un QR code</a></li>
+              <li><a href="{{ url('/#carte') }}">Allergènes &amp; Plats</a></li>
+              <li><a href="#infos">Moyens de paiement</a></li>
+            </ul>
+          @endisset
         </div>
 
         <!-- Colonne Contact & Horaires d'ouverture -->

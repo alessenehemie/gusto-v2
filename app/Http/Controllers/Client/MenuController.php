@@ -30,13 +30,30 @@ class MenuController extends Controller
         ]);
     }
 
+    public function vitrineCategorie(Categorie $categorie): View
+    {
+        $categories = $this->categoriesOrdonnees();
+
+        $plats = Plat::query()
+            ->with(['categorie', 'allergenes'])
+            ->where('categorie_id', $categorie->id)
+            ->where('disponible', true)
+            ->orderBy('nom')
+            ->get();
+
+        return view('frontend.vitrine-categorie', [
+            'categorie' => $categorie,
+            'categories' => $categories,
+            'plats' => $plats,
+        ]);
+    }
+
     public function categorie(Categorie $categorie): View
     {
         $table = TableRestaurant::findOrFail(session('table_id'));
 
         $categories = $this->categoriesOrdonnees();
 
-        // Adapte 'categorie_id' si ta clé étrangère dans la table plats porte un autre nom
         $plats = Plat::query()
             ->with('allergenes')
             ->where('categorie_id', $categorie->id)
@@ -52,21 +69,21 @@ class MenuController extends Controller
         ]);
     }
 
-   private function categoriesOrdonnees(): Collection
-{
-    $ordreCategories = [
-        'Entrées' => 1,
-        'Plats principaux' => 2,
-        'Burgers' => 3,
-        'Pizzas' => 4,
-        'Grillades' => 5,
-        'Poissons & Mer' => 6,
-        'Desserts' => 7,
-        'Boissons' => 8,
-    ];
+    private function categoriesOrdonnees(): Collection
+    {
+        $ordreCategories = [
+            'Entrées' => 1,
+            'Plats principaux' => 2,
+            'Burgers' => 3,
+            'Pizzas' => 4,
+            'Grillades' => 5,
+            'Poissons & Mer' => 6,
+            'Desserts' => 7,
+            'Boissons' => 8,
+        ];
 
-    return Categorie::all()->sortBy(function ($cat) use ($ordreCategories) {
-        return $ordreCategories[$cat->nom] ?? 99;
-    })->values();
-}
+        return Categorie::all()->sortBy(function ($cat) use ($ordreCategories) {
+            return $ordreCategories[$cat->nom] ?? 99;
+        })->values();
+    }
 }

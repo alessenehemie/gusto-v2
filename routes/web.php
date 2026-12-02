@@ -35,7 +35,8 @@ Route::get('/', function () {
         'platsPhares' => $platsPhares,
     ]);
 });
-
+Route::get('/carte/categorie/{categorie}', [MenuController::class, 'vitrineCategorie'])
+    ->name('vitrine.categorie');
 Route::middleware(VerifierTableQr::class)->group(function () {
     Route::get('/table/{jeton}', [MenuController::class, 'show'])->name('client.menu.table');
     Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])->name('client.menu.categorie');
