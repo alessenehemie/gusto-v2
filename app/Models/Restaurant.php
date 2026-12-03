@@ -29,4 +29,9 @@ class Restaurant extends Model
     {
         return $this->hasMany(TableRestaurant::class, 'restaurant_id');
     }
+
+    public function compteurs(): HasMany
+    {
+        return $this->hasMany(Compteur::class, 'restaurant_id');
+    }
 }
