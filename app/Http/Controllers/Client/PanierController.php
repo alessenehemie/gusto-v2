@@ -2,10 +2,16 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Enums\StatutCommande;
 use App\Http\Controllers\Controller;
+use App\Models\Commande;
+use App\Models\CommandeLigne;
 use App\Models\Plat;
+use App\Models\TableRestaurant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PanierController extends Controller
 {
@@ -47,7 +53,6 @@ class PanierController extends Controller
             $panier[$cle]['quantite'] = $nouvelleQuantite;
             $panier[$cle]['sous_total'] = $nouvelleQuantite * $prixUnitaire;
 
-            // Si un commentaire est soumis lors de l'ajout, on met à jour la consigne
             if ($request->exists('commentaire')) {
                 $panier[$cle]['commentaire'] = $commentaire;
             }
@@ -140,6 +145,101 @@ class PanierController extends Controller
         $request->session()->forget(self::SESSION_KEY);
 
         return back()->with('status', 'Le panier a été vidé.');
+    }
+
+    public function valider(Request $request): RedirectResponse
+    {
+        $panier = $this->lirePanier($request);
+
+        if (empty($panier)) {
+            return back()->withErrors([
+                'panier' => 'Votre panier est vide. Ajoutez au moins un plat avant de valider la commande.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'nom_client' => ['required', 'string', 'max:50'],
+            'prenom_client' => ['required', 'string', 'max:100'],
+        ], [
+            'nom_client.required' => 'Veuillez renseigner votre nom.',
+            'nom_client.max' => 'Le nom ne doit pas dépasser 50 caractères.',
+            'prenom_client.required' => 'Veuillez renseigner votre prénom.',
+            'prenom_client.max' => 'Le prénom ne doit pas dépasser 100 caractères.',
+        ]);
+
+        $table = TableRestaurant::findOrFail(session('table_id'));
+
+        $platsEnBase = Plat::query()
+            ->whereIn('id', collect($panier)->pluck('plat_id')->filter()->unique())
+            ->get()
+            ->keyBy('id');
+
+        $lignesAEnregistrer = [];
+        $totalCommande = 0;
+
+        foreach ($panier as $ligne) {
+            $platId = (int) ($ligne['plat_id'] ?? 0);
+            $plat = $platsEnBase->get($platId);
+
+            if (! $plat || ! $plat->disponible) {
+                $nomPlat = $ligne['nom'] ?? 'un plat';
+
+                return back()->withErrors([
+                    'panier' => "Le plat « {$nomPlat} » n'est plus disponible. Veuillez le retirer ou mettre à jour votre panier.",
+                ]);
+            }
+
+            $quantite = max(1, min(self::QUANTITE_MAX, (int) ($ligne['quantite'] ?? 1)));
+            $prixUnitaire = (int) $plat->prix;
+            $sousTotal = $quantite * $prixUnitaire;
+            $totalCommande += $sousTotal;
+
+            $lignesAEnregistrer[] = [
+                'plat_id' => $plat->id,
+                'quantite' => $quantite,
+                'prix_unitaire' => $prixUnitaire,
+                'commentaire' => $this->nettoyerCommentaire($ligne['commentaire'] ?? null),
+            ];
+        }
+
+        $commande = DB::transaction(function () use ($table, $validated, $totalCommande, $lignesAEnregistrer) {
+            $commande = Commande::create([
+                'table_restaurant_id' => $table->id,
+                'nom_client' => trim($validated['nom_client']),
+                'prenom_client' => trim($validated['prenom_client']),
+                'code_suivi' => $this->genererCodeSuivi(),
+                'statut' => StatutCommande::Recue,
+                'transmise_at' => now(),
+                'total' => $totalCommande,
+            ]);
+
+            foreach ($lignesAEnregistrer as $ligneData) {
+                CommandeLigne::create([
+                    'commande_id' => $commande->id,
+                    'plat_id' => $ligneData['plat_id'],
+                    'quantite' => $ligneData['quantite'],
+                    'prix_unitaire' => $ligneData['prix_unitaire'],
+                    'commentaire' => $ligneData['commentaire'],
+                ]);
+            }
+
+            return $commande;
+        });
+
+        $request->session()->forget(self::SESSION_KEY);
+
+        return redirect()
+            ->route('client.menu.table', ['jeton' => $table->jeton_qr])
+            ->with('status', "Commande #{$commande->code_suivi} transmise pour la Table {$table->numero} !");
+    }
+
+    private function genererCodeSuivi(): string
+    {
+        do {
+            $code = 'CMD-' . strtoupper(Str::random(6));
+        } while (Commande::where('code_suivi', $code)->exists());
+
+        return $code;
     }
 
     /**

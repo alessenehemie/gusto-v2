@@ -397,6 +397,42 @@
                 <span class="fw-bold fs-6">Total de la commande</span>
                 <span class="fw-bold fs-5">{{ number_format($totalFcfa, 0, ',', ' ') }} FCFA</span>
               </div>
+
+              <form method="POST" action="{{ route('client.panier.valider') }}" class="border-top pt-3 mt-3">
+                @csrf
+                <div class="row g-2 mb-3">
+                  <div class="col-12 col-sm-6">
+                    <label for="nom_client" class="form-label small mb-1">Nom *</label>
+                    <input
+                      id="nom_client"
+                      type="text"
+                      name="nom_client"
+                      value="{{ old('nom_client') }}"
+                      maxlength="50"
+                      required
+                      placeholder="Ex. Koné"
+                      class="form-control form-control-sm"
+                    >
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label for="prenom_client" class="form-label small mb-1">Prénom *</label>
+                    <input
+                      id="prenom_client"
+                      type="text"
+                      name="prenom_client"
+                      value="{{ old('prenom_client') }}"
+                      maxlength="100"
+                      required
+                      placeholder="Ex. Aya"
+                      class="form-control form-control-sm"
+                    >
+                  </div>
+                </div>
+
+                <button type="submit" class="bb-btn bb-btn--primary w-100 justify-content-center">
+                  Valider la commande <i class="bi bi-check2-circle ms-1" aria-hidden="true"></i>
+                </button>
+              </form>
             @endif
           </div>
         </div>
