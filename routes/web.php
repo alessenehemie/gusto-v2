@@ -93,13 +93,17 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('tables/{table}', [TableRestaurantController::class, 'destroy'])->name('tables.destroy');
     });
 
+use App\Http\Controllers\Serveur\DashboardController as ServeurDashboardController;
+
 Route::middleware(['auth', 'role:serveur'])
     ->prefix('serveur')
     ->name('serveur.')
     ->group(function () {
-        Route::get('/dashboard', fn () => view('serveur.dashboard'))->name('dashboard');
+        Route::get('/dashboard', [ServeurDashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/commandes/{commande}/valider', [ServeurDashboardController::class, 'valider'])->name('commandes.valider');
+        Route::patch('/commandes/{commande}/refuser', [ServeurDashboardController::class, 'refuser'])->name('commandes.refuser');
+        Route::patch('/commandes/{commande}/servir', [ServeurDashboardController::class, 'servir'])->name('commandes.servir');
     });
-
 Route::middleware(['auth', 'role:cuisinier'])
     ->prefix('cuisinier')
     ->name('cuisinier.')

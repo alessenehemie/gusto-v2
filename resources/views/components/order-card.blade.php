@@ -5,22 +5,30 @@
 ])
 
 @php
-    $numero = $commande->numero ?? ($commande->id ?? '—');
-    $tableLabel = $commande->table->numero
-        ?? $commande->table->nom
-        ?? ($commande->table_id ? 'Table #' . $commande->table_id : 'Table');
+    $tableRelation = $commande->tableRestaurant ?? ($commande->table ?? null);
+    $tableId = $commande->table_restaurant_id ?? ($commande->table_id ?? null);
+
+    $codePrincipal = $commande->code_suivi ?? ($commande->numero ?? ($commande->id ?? '—'));
+    $idInterne = $commande->id ?? null;
+
+    $tableLabel = $tableRelation->numero
+        ?? $tableRelation->nom
+        ?? ($tableId ? 'Table #' . $tableId : 'Table');
     $statut = $commande->statut ?? 'en_attente';
     $createdAt = $commande->created_at ?? null;
     $commentaire = $commande->commentaire ?? null;
     $lignes = $commande->lignes ?? ($commande->items ?? ($commande->plats ?? collect()));
-    $totalFcfa = $commande->total_fcfa ?? ($commande->montant_total ?? null);
+    $totalFcfa = $commande->total ?? ($commande->total_fcfa ?? ($commande->montant_total ?? null));
 @endphp
 
 <article {{ $attributes->class(['gusto-order-card']) }}>
     <div class="gusto-order-card__header">
         <div>
             <div class="gusto-order-card__top-row">
-                <span class="gusto-order-card__code">#{{ $numero }}</span>
+                <span class="gusto-order-card__code">#{{ $codePrincipal }}</span>
+                @if (!is_null($idInterne) && (string) $codePrincipal !== (string) $idInterne)
+                    <span class="gusto-order-card__id">#{{ $idInterne }}</span>
+                @endif
                 @if ($showTable)
                     <span class="gusto-order-card__table">
                         <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
@@ -47,9 +55,23 @@
             @php
                 $quantite = $ligne->quantite ?? ($ligne->pivot->quantite ?? 1);
                 $nomPlat = $ligne->plat->nom ?? ($ligne->nom ?? ($ligne->designation ?? 'Plat'));
-                $allergenes = $ligne->plat->allergenes ?? ($ligne->allergenes ?? []);
-                if (is_string($allergenes)) {
-                    $allergenes = array_filter(array_map('trim', explode(',', $allergenes)));
+
+                $rawAllergenes = $ligne->plat->allergenes ?? ($ligne->allergenes ?? []);
+                if (is_string($rawAllergenes)) {
+                    $allergenes = collect(explode(',', $rawAllergenes))
+                        ->map(fn ($item) => trim((string) $item))
+                        ->filter()
+                        ->values()
+                        ->all();
+                } elseif (is_iterable($rawAllergenes)) {
+                    $allergenes = collect($rawAllergenes)
+                        ->map(fn ($item) => is_object($item) ? ($item->nom ?? ($item->libelle ?? '')) : $item)
+                        ->map(fn ($item) => trim((string) $item))
+                        ->filter()
+                        ->values()
+                        ->all();
+                } else {
+                    $allergenes = [];
                 }
             @endphp
             <li class="gusto-order-card__item">
@@ -58,12 +80,10 @@
                     <span class="gusto-order-card__name">{{ $nomPlat }}</span>
                 </div>
 
-                @if ($showAllergens && !empty($allergenes))
+                @if ($showAllergens && count($allergenes) > 0)
                     <div class="gusto-order-card__allergens">
                         <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-                        <span>
-                            {{ is_iterable($allergenes) ? collect($allergenes)->implode(', ') : $allergenes }}
-                        </span>
+                        <span>Allergènes : {{ implode(', ', $allergenes) }}</span>
                     </div>
                 @endif
             </li>
@@ -129,6 +149,12 @@
                 font-weight: 800;
                 font-size: 1.05rem;
                 color: var(--gusto-cream, #faf5ec);
+            }
+
+            .gusto-order-card__id {
+                font-size: 0.82rem;
+                font-weight: 700;
+                color: var(--gusto-muted, #b5aca0);
             }
 
             .gusto-order-card__table {
