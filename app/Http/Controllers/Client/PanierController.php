@@ -8,10 +8,12 @@ use App\Models\Commande;
 use App\Models\CommandeLigne;
 use App\Models\Plat;
 use App\Models\TableRestaurant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class PanierController extends Controller
 {
@@ -227,10 +229,44 @@ class PanierController extends Controller
         });
 
         $request->session()->forget(self::SESSION_KEY);
+        $request->session()->put('gusto.dernier_code_suivi', $commande->code_suivi);
 
         return redirect()
-            ->route('client.menu.table', ['jeton' => $table->jeton_qr])
+            ->route('client.commande.suivi', ['code_suivi' => $commande->code_suivi])
             ->with('status', "Commande #{$commande->code_suivi} transmise pour la Table {$table->numero} !");
+    }
+
+    public function suivi(string $codeSuivi): View
+    {
+        $table = TableRestaurant::with('restaurant')->findOrFail(session('table_id'));
+
+        $commande = Commande::query()
+            ->with(['lignes.plat', 'tableRestaurant'])
+            ->where('code_suivi', $codeSuivi)
+            ->where('table_restaurant_id', $table->id)
+            ->firstOrFail();
+
+        return view('frontend.commande-suivi', [
+            'table' => $table,
+            'restaurant' => $table->restaurant,
+            'commande' => $commande,
+        ]);
+    }
+
+    public function statutJson(string $codeSuivi): JsonResponse
+    {
+        $tableId = session('table_id');
+
+        $commande = Commande::query()
+            ->where('code_suivi', $codeSuivi)
+            ->where('table_restaurant_id', $tableId)
+            ->firstOrFail();
+
+        return response()->json([
+            'statut' => $commande->statut->value,
+            'label' => $commande->statut->label(),
+            'motif_refus' => $commande->motif_refus,
+        ]);
     }
 
     private function genererCodeSuivi(): string

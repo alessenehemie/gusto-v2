@@ -1,0 +1,211 @@
+@extends('layouts.client')
+
+@section('title', 'Suivi commande #' . $commande->code_suivi . ' — GUSTO')
+
+@section('content')
+  @php
+    $etapes = [
+        ['key' => 'recue', 'label' => 'Reçue', 'icon' => 'bi-receipt'],
+        ['key' => 'validee', 'label' => 'Validée', 'icon' => 'bi-check2-circle'],
+        ['key' => 'en_cours', 'label' => 'En préparation', 'icon' => 'bi-fire'],
+        ['key' => 'prete', 'label' => 'Prête', 'icon' => 'bi-bell-fill'],
+        ['key' => 'servie', 'label' => 'Servie', 'icon' => 'bi-emoji-smile'],
+    ];
+
+    $statutActuel = $commande->statut->value;
+    $indexActuel = collect($etapes)->search(fn ($e) => $e['key'] === $statutActuel);
+    if ($statutActuel === 'payee') {
+        $indexActuel = count($etapes) - 1;
+    }
+  @endphp
+
+  <style>
+    html,
+    body {
+      background: transparent !important;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("{{ asset('front/assets/images/hero.jpg') }}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 250, 242, 0.90);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    main,
+    section,
+    .bb-section,
+    .bb-bg-cream,
+    [class*="bg-white"],
+    [class*="bg-cream"],
+    [class*="bg-light"] {
+      background-color: transparent !important;
+    }
+
+    header nav a[href*="#categories"],
+    header nav a[href*="#carte"] {
+      display: none !important;
+    }
+  </style>
+
+  <section class="bb-section bb-bg-cream py-5">
+    <div class="container" style="max-width: 820px;">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+          <p class="bb-eyebrow mb-1">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            Table {{ $table->numero }} — Suivi en direct
+          </p>
+          <h1 class="bb-section-head__title mb-0">Commande <em>#{{ $commande->code_suivi }}</em></h1>
+        </div>
+
+        <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          <span>Retour au menu</span>
+        </a>
+      </div>
+
+      <div class="card border shadow-sm rounded-4 mb-4" style="background-color: rgba(255, 255, 255, 0.92) !important;">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="small text-muted">Client</div>
+              <div class="fw-bold">{{ $commande->prenom_client }} {{ $commande->nom_client }}</div>
+            </div>
+
+            <span id="badge-statut-commande" class="badge rounded-pill px-3 py-2 fs-6 text-bg-warning">
+              {{ $commande->statut->label() }}
+            </span>
+          </div>
+
+          <!-- Alerte si commande refusée ou annulée -->
+          <div id="bloc-refus" class="alert alert-danger rounded-3 {{ in_array($statutActuel, ['refusee', 'annulee'], true) ? '' : 'd-none' }}">
+            <strong>Commande {{ mb_strtolower($commande->statut->label()) }}.</strong>
+            <span id="texte-motif-refus">
+              @if (!empty($commande->motif_refus))
+                Motif : {{ $commande->motif_refus }}
+              @endif
+            </span>
+          </div>
+
+          <!-- Barre de progression des 5 étapes -->
+          <div id="bloc-etapes" class="row g-2 text-center mt-2 {{ in_array($statutActuel, ['refusee', 'annulee'], true) ? 'd-none' : '' }}">
+            @foreach ($etapes as $idx => $etape)
+              @php
+                $estFait = $indexActuel !== false && $idx <= $indexActuel;
+                $estCourant = $indexActuel !== false && $idx === $indexActuel;
+              @endphp
+              <div class="col" data-etape-index="{{ $idx }}" data-etape-key="{{ $etape['key'] }}">
+                <div class="p-2 rounded-3 border h-100 {{ $estFait ? 'bg-dark text-white border-dark' : 'bg-light text-muted' }}">
+                  <i class="bi {{ $etape['icon'] }} fs-5 d-block mb-1" aria-hidden="true"></i>
+                  <span class="small fw-semibold d-block">{{ $etape['label'] }}</span>
+                  @if ($estCourant)
+                    <span class="badge bg-warning text-dark mt-1" style="font-size: 0.65rem;">En cours</span>
+                  @endif
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </div>
+
+      <!-- Récapitulatif des plats commandés -->
+      <div class="card border shadow-sm rounded-4" style="background-color: rgba(255, 255, 255, 0.92) !important;">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3">Détail de votre commande</h2>
+
+          <div class="vstack gap-3">
+            @foreach ($commande->lignes as $ligne)
+              @php
+                $sousTotal = (int) $ligne->quantite * (int) $ligne->prix_unitaire;
+              @endphp
+              <div class="d-flex justify-content-between align-items-start gap-2 border-bottom pb-2">
+                <div>
+                  <div class="fw-bold">{{ $ligne->plat->nom ?? 'Plat supprimé' }}</div>
+                  <div class="small text-muted">
+                    {{ number_format((int) $ligne->prix_unitaire, 0, ',', ' ') }} FCFA × {{ (int) $ligne->quantite }}
+                  </div>
+                  @if (!empty($ligne->commentaire))
+                    <div class="small text-warning-emphasis mt-1">
+                      <i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>{{ $ligne->commentaire }}
+                    </div>
+                  @endif
+                </div>
+
+                <div class="fw-bold text-nowrap">
+                  {{ number_format($sousTotal, 0, ',', ' ') }} FCFA
+                </div>
+              </div>
+            @endforeach
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 mt-2">
+            <span class="fw-bold fs-6">Total à régler</span>
+            <span class="fw-bold fs-5">{{ number_format((int) $commande->total, 0, ',', ' ') }} FCFA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlStatut = @json(route('client.commande.statut', ['code_suivi' => $commande->code_suivi]));
+      const ordre = ['recue', 'validee', 'en_cours', 'prete', 'servie'];
+      const badge = document.getElementById('badge-statut-commande');
+      const blocEtapes = document.getElementById('bloc-etapes');
+      const blocRefus = document.getElementById('bloc-refus');
+      const texteMotif = document.getElementById('texte-motif-refus');
+
+      const rafraichir = async () => {
+        try {
+          const res = await fetch(urlStatut, { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) return;
+          const data = await res.json();
+
+          if (badge && data.label) {
+            badge.textContent = data.label;
+          }
+
+          if (data.statut === 'refusee' || data.statut === 'annulee') {
+            blocEtapes?.classList.add('d-none');
+            blocRefus?.classList.remove('d-none');
+            if (texteMotif) {
+              texteMotif.textContent = data.motif_refus ? 'Motif : ' + data.motif_refus : '';
+            }
+            return;
+          }
+
+          const idxActuel = data.statut === 'payee' ? ordre.length - 1 : ordre.indexOf(data.statut);
+          document.querySelectorAll('[data-etape-index]').forEach((col) => {
+            const idx = Number(col.getAttribute('data-etape-index'));
+            const box = col.firstElementChild;
+            if (!box) return;
+
+            if (idxActuel !== -1 && idx <= idxActuel) {
+              box.className = 'p-2 rounded-3 border h-100 bg-dark text-white border-dark';
+            } else {
+              box.className = 'p-2 rounded-3 border h-100 bg-light text-muted';
+            }
+          });
+        } catch (_) {}
+      };
+
+      setInterval(rafraichir, 5000);
+    });
+  </script>
+@endsection

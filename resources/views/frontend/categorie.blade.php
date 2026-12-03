@@ -183,6 +183,27 @@
         @endforeach
       </div>
 
+      @if (session('gusto.dernier_code_suivi'))
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-3 rounded-4 p-3 px-4 mb-4 shadow-sm"
+          style="background: rgba(255, 250, 242, 0.94); border: 1px solid rgba(196, 92, 46, 0.28); color: #1c1815;"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-receipt fs-5" style="color: #c45c2e;" aria-hidden="true"></i>
+            <span>
+              Commande en cours : <strong style="color: #9e431b;">#{{ session('gusto.dernier_code_suivi') }}</strong>
+            </span>
+          </div>
+          <a
+            href="{{ route('client.commande.suivi', ['code_suivi' => session('gusto.dernier_code_suivi')]) }}"
+            class="bb-btn bb-btn--primary bb-btn--sm"
+          >
+            <span>Suivre ma commande</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      @endif
+
       <!-- Erreurs de validation -->
       @if ($errors->any())
         <div class="alert alert-danger rounded-3 mb-4" role="alert">

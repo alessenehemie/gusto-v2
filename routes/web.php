@@ -50,6 +50,10 @@ Route::middleware(VerifierTableQr::class)->group(function () {
     Route::delete('/panier/lignes/{plat}', [PanierController::class, 'supprimer'])->name('client.panier.supprimer');
     Route::delete('/panier/vider', [PanierController::class, 'vider'])->name('client.panier.vider');
     Route::post('/panier/valider', [PanierController::class, 'valider'])->name('client.panier.valider');
+    Route::get('/commande/suivi/{code_suivi}', [PanierController::class, 'suivi'])
+    ->name('client.commande.suivi');
+     Route::get('/commande/suivi/{code_suivi}/statut', [PanierController::class, 'statutJson'])
+    ->name('client.commande.statut');
 });
 
 Route::get('/dashboard', function (Request $request) {
