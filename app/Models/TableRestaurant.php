@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -11,6 +12,7 @@ class TableRestaurant extends Model
     protected $table = 'tables_restaurant';
 
     protected $fillable = [
+        'restaurant_id',
         'numero',
         'capacite',
         'jeton_qr',
@@ -32,6 +34,11 @@ class TableRestaurant extends Model
                 $table->jeton_qr = 'table-' . Str::lower(Str::random(10));
             }
         });
+    }
+
+    public function restaurant(): BelongsTo
+    {
+        return $this->belongsTo(Restaurant::class, 'restaurant_id');
     }
 
     public function commandes(): HasMany

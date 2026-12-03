@@ -13,7 +13,7 @@ class MenuController extends Controller
 {
     public function show(): View
     {
-        $table = TableRestaurant::findOrFail(session('table_id'));
+        $table = TableRestaurant::with('restaurant')->findOrFail(session('table_id'));
 
         $categories = $this->categoriesOrdonnees();
 
@@ -25,6 +25,7 @@ class MenuController extends Controller
 
         return view('frontend.menu', [
             'table' => $table,
+            'restaurant' => $table->restaurant,
             'categories' => $categories,
             'plats' => $plats,
         ]);
@@ -50,7 +51,7 @@ class MenuController extends Controller
 
     public function categorie(Categorie $categorie): View
     {
-        $table = TableRestaurant::findOrFail(session('table_id'));
+        $table = TableRestaurant::with('restaurant')->findOrFail(session('table_id'));
 
         $categories = $this->categoriesOrdonnees();
 
@@ -63,6 +64,7 @@ class MenuController extends Controller
 
         return view('frontend.categorie', [
             'table' => $table,
+            'restaurant' => $table->restaurant,
             'categorie' => $categorie,
             'categories' => $categories,
             'plats' => $plats,

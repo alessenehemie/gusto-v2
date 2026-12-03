@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Restaurant extends Model
 {
@@ -22,5 +23,10 @@ class Restaurant extends Model
         return [
             'delai_inactivite_minutes' => 'integer',
         ];
+    }
+
+    public function tables(): HasMany
+    {
+        return $this->hasMany(TableRestaurant::class, 'restaurant_id');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Restaurant;
 use App\Models\TableRestaurant;
 use App\Services\QrCodeService;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ class TableRestaurantController extends Controller
     public function index(Request $request): View
     {
         $tables = TableRestaurant::query()
+            ->with('restaurant')
             ->orderBy('numero')
             ->get()
             ->map(function ($table): TableRestaurant {
@@ -44,9 +46,11 @@ class TableRestaurantController extends Controller
             'actif' => ['nullable', 'boolean'],
         ]);
 
+        $restaurant = Restaurant::query()->firstOrFail();
         $jetonQr = $this->genererJetonUnique();
 
         $table = TableRestaurant::create([
+            'restaurant_id' => $restaurant->id,
             'numero' => trim($validated['numero']),
             'capacite' => (int) $validated['capacite'],
             'jeton_qr' => $jetonQr,
@@ -109,13 +113,14 @@ class TableRestaurantController extends Controller
 
         return $jeton;
     }
-    public function destroy(TableRestaurant $table): RedirectResponse
-{
-    $numero = $table->numero;
-    $table->delete();
 
-    return redirect()
-        ->route('admin.tables.index')
-        ->with('status', "Table {$numero} et son QR code ont bien été supprimés.");
-}
+    public function destroy(TableRestaurant $table): RedirectResponse
+    {
+        $numero = $table->numero;
+        $table->delete();
+
+        return redirect()
+            ->route('admin.tables.index')
+            ->with('status', "Table {$numero} et son QR code ont bien été supprimés.");
+    }
 }
