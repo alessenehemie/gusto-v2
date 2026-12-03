@@ -9,8 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class VerifierTableQr
 {
+    
     public function handle(Request $request, Closure $next): Response
-    {
+    { 
         $jeton = $request->route('jeton');
 
         if ($jeton !== null) {

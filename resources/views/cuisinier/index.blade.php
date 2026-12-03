@@ -123,13 +123,15 @@
         <div class="cuisine-orders-grid">
             @foreach ($commandesList as $commande)
                 @php
-                    $statut = $commande->statut ?? 'en_attente';
-                    $ref = $commande->numero ?? $commande->id;
+                    $statutEnum = $commande->statut instanceof \App\Enums\StatutCommande
+                        ? $commande->statut
+                        : \App\Enums\StatutCommande::tryFrom((string) ($commande->statut ?? ''));
+                    $ref = $commande->code_suivi ?? ($commande->numero ?? $commande->id);
                 @endphp
 
                 <x-order-card :commande="$commande" :show-table="true" :show-allergens="true">
                     <x-slot:actions>
-                        @if ($statut === 'en_attente' && Route::has('cuisinier.commandes.preparer'))
+                        @if ($statutEnum === \App\Enums\StatutCommande::Validee && Route::has('cuisinier.commandes.preparer'))
                             <button type="button"
                                     class="cuisine-btn-prep"
                                     data-bs-toggle="modal"
@@ -143,7 +145,7 @@
                             </button>
                         @endif
 
-                        @if ($statut === 'en_preparation' && Route::has('cuisinier.commandes.pret'))
+                        @if ($statutEnum === \App\Enums\StatutCommande::EnCours && Route::has('cuisinier.commandes.pret'))
                             <button type="button"
                                     class="cuisine-btn-ready"
                                     data-bs-toggle="modal"

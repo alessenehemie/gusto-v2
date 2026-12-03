@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
 use App\Http\Controllers\Client\PanierController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Cuisinier\DashboardController as CuisinierDashboardController;
 use App\Http\Middleware\VerifierTableQr;
 use App\Models\Categorie;
 use App\Models\Plat;
@@ -108,7 +109,8 @@ Route::middleware(['auth', 'role:cuisinier'])
     ->prefix('cuisinier')
     ->name('cuisinier.')
     ->group(function () {
-        Route::get('/dashboard', fn () => view('cuisinier.index'))->name('dashboard');
+        Route::get('/dashboard', [CuisinierDashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/commandes/{commande}/preparer', [CuisinierDashboardController::class, 'preparer'])->name('commandes.preparer');
+        Route::patch('/commandes/{commande}/pret', [CuisinierDashboardController::class, 'pret'])->name('commandes.pret');
     });
-
 require __DIR__.'/auth.php';
