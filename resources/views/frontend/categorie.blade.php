@@ -68,6 +68,7 @@
 
   html[data-theme="dark"] .bb-section-head__title,
   html[data-theme="dark"] h1,
+  html[data-theme="dark"] h2,
   html[data-theme="dark"] .bb-dish-card__title {
     color: var(--cat-ink) !important;
   }
@@ -101,6 +102,10 @@
 
 @section('content')
   @php
+    $panier = $panier ?? session('gusto.panier', []);
+    $totalFcfa = (int) ($totalFcfa ?? collect($panier)->sum('sous_total'));
+    $nombreArticles = (int) ($nombreArticles ?? collect($panier)->sum('quantite'));
+
     $slugCat = \Illuminate\Support\Str::slug($categorie->nom);
     $fichiersParCategorie = [
         'entrees' => [
@@ -157,10 +162,12 @@
           <h1 class="bb-section-head__title mb-0">{{ $categorie->nom }}</h1>
         </div>
 
-        <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline gusto-cat-touch-btn">
-          <i class="bi bi-arrow-left" aria-hidden="true"></i>
-          <span>Toutes les catégories</span>
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline gusto-cat-touch-btn">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Toutes les catégories</span>
+          </a>
+        </div>
       </div>
 
       <!-- Barre de navigation rapide entre catégories -->
@@ -176,13 +183,26 @@
         @endforeach
       </div>
 
+      <!-- Erreurs de validation -->
+      @if ($errors->any())
+        <div class="alert alert-danger rounded-3 mb-4" role="alert">
+          <ul class="mb-0 ps-3">
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+
       <!-- Liste des plats / boissons / desserts de cette catégorie -->
       <div class="row g-3 g-md-4 gy-4 gy-md-5">
         @forelse ($plats as $plat)
           @php
-            $listeAllergenes = $plat->allergenes instanceof \Illuminate\Support\Collection
-                ? $plat->allergenes->pluck('nom')->filter()->implode(', ')
-                : (is_string($plat->allergenes) ? $plat->allergenes : '');
+            $allergenesCollection = $plat->allergenes instanceof \Illuminate\Support\Collection
+                ? $plat->allergenes->filter(fn ($a) => !empty($a->nom ?? $a))
+                : collect();
+
+            $estDisponible = (bool) ($plat->disponible ?? true);
 
             $valeurPhoto = trim((string) ($plat->photo ?? $plat->image ?? ''));
 
@@ -213,23 +233,77 @@
                 >
               </div>
 
-              <h2 class="bb-dish-card__title mt-3">{{ $plat->nom }}</h2>
+              <div class="d-flex align-items-center justify-content-between gap-2 mt-3 flex-wrap">
+                <h2 class="bb-dish-card__title mb-0">{{ $plat->nom }}</h2>
+
+                @if ($estDisponible)
+                  <span class="badge rounded-pill text-bg-success">Disponible</span>
+                @else
+                  <span class="badge rounded-pill text-bg-secondary">Indisponible</span>
+                @endif
+              </div>
 
               @if (!empty($plat->description))
-                <p class="bb-dish-card__text gusto-cat-muted">{{ $plat->description }}</p>
+                <p class="bb-dish-card__text gusto-cat-muted mt-2">{{ $plat->description }}</p>
               @endif
 
-              @if ($listeAllergenes !== '')
-                <p class="small gusto-cat-muted mb-3">
-                  <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Allergènes : {{ $listeAllergenes }}
-                </p>
+              {{-- Pastilles d'allergènes --}}
+              @if ($allergenesCollection->isNotEmpty())
+                <div class="d-flex flex-wrap gap-1 mb-3" aria-label="Allergènes">
+                  @foreach ($allergenesCollection as $allergene)
+                    <span class="badge rounded-pill bg-warning-subtle text-dark border border-warning-subtle">
+                      <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>{{ is_object($allergene) ? $allergene->nom : $allergene }}
+                    </span>
+                  @endforeach
+                </div>
               @endif
 
               <div class="bb-dish-card__foot mt-auto">
-                <p class="bb-price mb-0">
-                  <span class="bb-price__now">{{ number_format($plat->prix, 0, ',', ' ') }} FCFA</span>
-                </p>
-                <span class="small fw-semibold gusto-cat-muted">Table {{ $table->numero }}</span>
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <p class="bb-price mb-0">
+                    <span class="bb-price__now">{{ number_format((int) $plat->prix, 0, ',', ' ') }} FCFA</span>
+                  </p>
+                  <span class="small fw-semibold gusto-cat-muted">Table {{ $table->numero }}</span>
+                </div>
+
+                @if ($estDisponible)
+                  <form method="POST" action="{{ route('client.panier.ajouter', $plat) }}" class="w-100">
+                    @csrf
+                    <div class="row g-2 mb-2">
+                      <div class="col-4">
+                        <label for="cat-qte-{{ $plat->id }}" class="form-label small gusto-cat-muted mb-1">Qté</label>
+                        <input
+                          id="cat-qte-{{ $plat->id }}"
+                          type="number"
+                          name="quantite"
+                          value="1"
+                          min="1"
+                          max="50"
+                          class="form-control form-control-sm gusto-cat-touch-btn"
+                        >
+                      </div>
+                      <div class="col-8">
+                        <label for="cat-com-{{ $plat->id }}" class="form-label small gusto-cat-muted mb-1">Commentaire (≤ 200 car.)</label>
+                        <input
+                          id="cat-com-{{ $plat->id }}"
+                          type="text"
+                          name="commentaire"
+                          maxlength="200"
+                          placeholder="Ex. sans piment..."
+                          class="form-control form-control-sm gusto-cat-touch-btn"
+                        >
+                      </div>
+                    </div>
+
+                    <button type="submit" class="bb-btn bb-btn--primary w-100 justify-content-center gusto-cat-touch-btn">
+                      Ajouter au panier <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    </button>
+                  </form>
+                @else
+                  <button type="button" class="bb-btn bb-btn--outline w-100 justify-content-center gusto-cat-touch-btn" disabled>
+                    Indisponible pour le moment
+                  </button>
+                @endif
               </div>
             </article>
           </div>
@@ -240,6 +314,100 @@
             </div>
           </div>
         @endforelse
+      </div>
+
+      <!-- Récapitulatif du panier en session -->
+      <div id="panier" class="mt-5 pt-3">
+        <div class="gusto-cat-dish-card p-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <h2 class="h4 mb-1">Votre panier — Table {{ $table->numero }}</h2>
+              <p class="small gusto-cat-muted mb-0">{{ $nombreArticles }} article(s) en session</p>
+            </div>
+
+            @if (!empty($panier))
+              <form method="POST" action="{{ route('client.panier.vider') }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-outline-danger gusto-cat-touch-btn">
+                  <i class="bi bi-trash me-1" aria-hidden="true"></i>Vider le panier
+                </button>
+              </form>
+            @endif
+          </div>
+
+          @if (empty($panier))
+            <p class="small gusto-cat-muted mb-0">
+              Votre panier est vide. Ajoutez un article disponible pour commencer.
+            </p>
+          @else
+            <div class="vstack gap-3">
+              @foreach ($panier as $ligne)
+                <div class="border rounded-3 p-3" style="border-color: var(--cat-card-border) !important;">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                      <div class="fw-bold">{{ $ligne['nom'] }}</div>
+                      <div class="small gusto-cat-muted">
+                        {{ number_format((int) $ligne['prix_unitaire'], 0, ',', ' ') }} FCFA × {{ (int) $ligne['quantite'] }}
+                      </div>
+                      @if (!empty($ligne['commentaire']))
+                        <div class="small text-warning mt-1">
+                          <i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>{{ $ligne['commentaire'] }}
+                        </div>
+                      @endif
+                    </div>
+
+                    <div class="fw-bold text-end text-nowrap">
+                      {{ number_format((int) $ligne['sous_total'], 0, ',', ' ') }} FCFA
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2 pt-2 border-top" style="border-color: var(--cat-card-border) !important;">
+                    <form method="POST" action="{{ route('client.panier.modifier', $ligne['plat_id']) }}" class="d-flex flex-wrap gap-2 flex-grow-1">
+                      @csrf
+                      @method('PATCH')
+                      <input
+                        type="number"
+                        name="quantite"
+                        value="{{ (int) $ligne['quantite'] }}"
+                        min="0"
+                        max="50"
+                        aria-label="Quantité pour {{ $ligne['nom'] }}"
+                        class="form-control form-control-sm gusto-cat-touch-btn"
+                        style="max-width: 85px;"
+                      >
+                      <input
+                        type="text"
+                        name="commentaire"
+                        value="{{ $ligne['commentaire'] ?? '' }}"
+                        maxlength="200"
+                        placeholder="Commentaire (≤ 200 car.)"
+                        aria-label="Commentaire pour {{ $ligne['nom'] }}"
+                        class="form-control form-control-sm gusto-cat-touch-btn flex-grow-1"
+                      >
+                      <button type="submit" class="btn btn-sm btn-primary gusto-cat-touch-btn">
+                        Mettre à jour
+                      </button>
+                    </form>
+
+                    <form method="POST" action="{{ route('client.panier.supprimer', $ligne['plat_id']) }}">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-sm btn-outline-danger gusto-cat-touch-btn w-100">
+                        Retirer
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-4" style="border-color: var(--cat-card-border) !important;">
+              <span class="fw-bold fs-6">Total de la commande</span>
+              <span class="fw-bold fs-5">{{ number_format($totalFcfa, 0, ',', ' ') }} FCFA</span>
+            </div>
+          @endif
+        </div>
       </div>
     </div>
   </section>

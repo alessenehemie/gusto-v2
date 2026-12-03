@@ -1,3 +1,9 @@
+@php
+  $panierHeader = session('gusto.panier', []);
+  $nbArticlesHeader = $nombreArticlesPanier ?? (int) collect($panierHeader)->sum('quantite');
+  $totalFcfaHeader = $totalFcfaPanier ?? (int) collect($panierHeader)->sum('sous_total');
+@endphp
+
 <header class="bb-header bb-header--sticky" data-bb-header>
   <div class="container">
     <div class="bb-header__inner">
@@ -31,10 +37,18 @@
             <span>Table {{ $table->numero }}</span>
           </span>
 
-          <a href="#panier" class="bb-btn bb-btn--sm" aria-label="Voir le panier">
+          <a href="#panier"
+             class="bb-btn bb-btn--sm"
+             aria-label="Voir le panier"
+             title="{{ number_format($totalFcfaHeader, 0, ',', ' ') }} FCFA">
             <i class="bi bi-bag" aria-hidden="true"></i>
             <span>Panier</span>
-            <span class="badge rounded-pill bg-light text-dark ms-1" id="cart-count">0</span>
+            <span class="badge rounded-pill bg-light text-dark ms-1" id="cart-count">{{ $nbArticlesHeader }}</span>
+            @if ($totalFcfaHeader > 0)
+              <span class="d-none d-xl-inline ms-1 small fw-semibold">
+                · {{ number_format($totalFcfaHeader, 0, ',', ' ') }} FCFA
+              </span>
+            @endif
           </a>
         @else
           <a href="{{ url('/#parcours') }}" class="bb-btn bb-btn--sm" aria-label="Scanner le QR code de table">

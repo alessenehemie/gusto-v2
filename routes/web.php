@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\PlatController;
 use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
+use App\Http\Controllers\Client\PanierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\VerifierTableQr;
 use App\Models\Categorie;
@@ -35,11 +36,20 @@ Route::get('/', function () {
         'platsPhares' => $platsPhares,
     ]);
 });
+
 Route::get('/carte/categorie/{categorie}', [MenuController::class, 'vitrineCategorie'])
     ->name('vitrine.categorie');
+
 Route::middleware(VerifierTableQr::class)->group(function () {
     Route::get('/table/{jeton}', [MenuController::class, 'show'])->name('client.menu.table');
     Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])->name('client.menu.categorie');
+
+  
+    Route::post('/panier/ajouter/{plat}', [PanierController::class, 'ajouter'])->name('client.panier.ajouter');
+    Route::patch('/panier/lignes/{plat}', [PanierController::class, 'modifier'])->name('client.panier.modifier');
+    Route::delete('/panier/lignes/{plat}', [PanierController::class, 'supprimer'])->name('client.panier.supprimer');
+    Route::delete('/panier/vider', [PanierController::class, 'vider'])->name('client.panier.vider');
+    Route::post('/panier/valider', [PanierController::class, 'valider'])->name('client.panier.valider');
 });
 
 Route::get('/dashboard', function (Request $request) {

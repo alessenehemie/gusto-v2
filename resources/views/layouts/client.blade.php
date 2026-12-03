@@ -158,6 +158,9 @@
     @php
         $numeroTableActif = $table->numero ?? session('table_numero');
         $jetonTableActif = $table->jeton_qr ?? session('table_jeton');
+        $panierSession = session('gusto.panier', []);
+        $nombreArticlesPanier = (int) collect($panierSession)->sum('quantite');
+        $totalFcfaPanier = (int) collect($panierSession)->sum('sous_total');
     @endphp
 
     <div class="bb-topbar">
@@ -176,7 +179,10 @@
     </div>
 
     <header>
-        @include('layouts.head-foot.headersclient')
+        @include('layouts.head-foot.headersclient', [
+            'nombreArticlesPanier' => $nombreArticlesPanier,
+            'totalFcfaPanier' => $totalFcfaPanier,
+        ])
 
         <div class="gusto-client-context-bar">
             <div class="container d-flex align-items-center justify-content-between gap-2 flex-wrap">
