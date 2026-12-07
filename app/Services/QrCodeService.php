@@ -49,11 +49,7 @@ class QrCodeService
         );
     }
 
-    /**
-     * Matrice QR Version 1 à 6 en mode Byte (ECC niveau L).
-     * Couvre les URLs de table jusqu'à ~114 caractères.
-     */
-    private function construireMatriceByteMode(string $data): array
+     private function construireMatriceByteMode(string $data): array
     {
         $bytes = array_values(unpack('C*', $data));
         $len = count($bytes);
@@ -70,7 +66,7 @@ class QrCodeService
 
         $version = null;
         foreach ($capacities as $v => $cap) {
-            // 4 bits mode + 8 bits length (versions 1..9) + 8*len bits
+          
             $neededBytes = (int) ceil((4 + 8 + ($len * 8)) / 8);
             if ($neededBytes <= $cap) {
                 $version = $v;
@@ -209,25 +205,25 @@ class QrCodeService
     private function encoderDataCodewords(array $bytes, int $totalDataCodewords): array
     {
         $bits = [];
-        // Mode Byte = 0100
+     
         foreach ([0, 1, 0, 0] as $bit) {
             $bits[] = $bit;
         }
 
-        // Character count (8 bits)
+        
         $count = count($bytes);
         for ($b = 7; $b >= 0; $b--) {
             $bits[] = ($count >> $b) & 1;
         }
 
-        // Données en bits
+       
         foreach ($bytes as $byte) {
             for ($b = 7; $b >= 0; $b--) {
                 $bits[] = ($byte >> $b) & 1;
             }
         }
 
-        // Terminator (jusqu'à 4 bits à 0)
+       
         $maxBits = $totalDataCodewords * 8;
         for ($i = 0; $i < 4 && count($bits) < $maxBits; $i++) {
             $bits[] = 0;

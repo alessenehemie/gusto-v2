@@ -92,11 +92,20 @@
           <h1 class="bb-section-head__title mb-0">Commande <em>#{{ $commande->code_suivi }}</em></h1>
         </div>
 
-        <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline">
-          <i class="bi bi-arrow-left" aria-hidden="true"></i>
-          <span>Retour au menu</span>
-        </a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button type="button" id="btn-activer-alertes" class="btn btn-sm btn-outline-dark rounded-pill px-3 py-2">
+            <i class="bi bi-bell me-1" aria-hidden="true"></i>
+            <span id="texte-btn-alertes">Activer les alertes</span>
+          </button>
+
+          <a href="{{ route('client.menu.table', ['jeton' => $table->jeton_qr]) }}" class="bb-btn bb-btn--outline">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Retour au menu</span>
+          </a>
+        </div>
       </div>
+
+      <div id="message-alertes" class="alert alert-warning py-2 px-3 small rounded-3 mb-3 d-none"></div>
 
       <div class="card border shadow-sm rounded-4 mb-4" style="background-color: rgba(255, 255, 255, 0.92) !important;">
         <div class="card-body p-4">
@@ -192,12 +201,131 @@
       const blocEtapes = document.getElementById('bloc-etapes');
       const blocRefus = document.getElementById('bloc-refus');
       const texteMotif = document.getElementById('texte-motif-refus');
+      const btnAlertes = document.getElementById('btn-activer-alertes');
+      const texteBtnAlertes = document.getElementById('texte-btn-alertes');
+      const messageAlertes = document.getElementById('message-alertes');
+
+      let audioCtx = null;
+      let audioPret = false;
+      let dernierStatutVu = @json($commande->statut->value);
+
+      const debloquerAudio = () => {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          audioPret = true;
+        } catch (_) {}
+      };
+
+      document.addEventListener('pointerdown', () => {
+        debloquerAudio();
+      }, { once: true });
+
+     const jouerNote = (freq, debutSec, dureeSec, volume = 0.12) => {
+  if (!audioCtx || !audioPret) return;
+  try {
+    const t0 = audioCtx.currentTime + debutSec;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(volume, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dureeSec);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(t0);
+    osc.stop(t0 + dureeSec + 0.02);
+  } catch (_) {}
+};
+
+const jouerBip = () => {
+  if (!audioCtx || !audioPret) return;
+ 
+  jouerNote(1046.5, 0.0, 0.18, 0.12);
+  jouerNote(1318.5, 0.14, 0.20, 0.12);
+  jouerNote(1568.0, 0.28, 0.35, 0.14);
+};
+
+      const mettreAJourEtatBouton = () => {
+        if (!btnAlertes || !texteBtnAlertes) return;
+
+        if (!('Notification' in window)) {
+          texteBtnAlertes.textContent = 'Son activé';
+          return;
+        }
+
+        if (Notification.permission === 'granted') {
+          texteBtnAlertes.textContent = 'Alertes activées';
+          btnAlertes.classList.remove('btn-outline-dark');
+          btnAlertes.classList.add('btn-success', 'text-white');
+          messageAlertes?.classList.add('d-none');
+        } else if (Notification.permission === 'denied') {
+          texteBtnAlertes.textContent = 'Notifications bloquées';
+          if (messageAlertes) {
+            messageAlertes.textContent = 'Les notifications sont bloquées dans votre navigateur. Ouvrez les paramètres du site pour les autoriser.';
+            messageAlertes.classList.remove('d-none');
+          }
+        }
+      };
+
+      btnAlertes?.addEventListener('click', async () => {
+        debloquerAudio();
+        jouerBip();
+
+        if ('Notification' in window) {
+          if (Notification.permission === 'default') {
+            try {
+              await Notification.requestPermission();
+            } catch (_) {}
+          }
+        } else if (messageAlertes) {
+          messageAlertes.textContent = 'Votre navigateur ne supporte pas les notifications système, mais le son est activé.';
+          messageAlertes.classList.remove('d-none');
+        }
+
+        mettreAJourEtatBouton();
+      });
+
+      mettreAJourEtatBouton();
+
+      const envoyerNotification = (titre, message) => {
+        jouerBip();
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(titre, {
+              body: message,
+              tag: 'restowen-commande-{{ $commande->code_suivi }}',
+            });
+          } catch (_) {}
+        }
+      };
+
+      const verifierChangementStatut = (data) => {
+        if (!data || !data.statut) return;
+        if (data.statut !== dernierStatutVu) {
+          dernierStatutVu = data.statut;
+          envoyerNotification(
+            'Commande #{{ $commande->code_suivi }}',
+            'Nouveau statut : ' + (data.label || data.statut)
+          );
+        }
+      };
 
       const rafraichir = async () => {
         try {
           const res = await fetch(urlStatut, { headers: { 'Accept': 'application/json' } });
           if (!res.ok) return;
           const data = await res.json();
+
+          verifierChangementStatut(data);
 
           if (badge && data.label) {
             badge.textContent = data.label;

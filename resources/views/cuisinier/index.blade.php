@@ -96,7 +96,17 @@
                 File des commandes en cours, allergènes et envoi vers la salle.
             </p>
         </div>
+
+        <button type="button"
+                id="btn-activer-alertes"
+                class="btn btn-sm btn-outline-light"
+                style="min-height: 40px; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 10px;">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span id="texte-btn-alertes">Activer les alertes</span>
+        </button>
     </div>
+
+    <div id="message-alertes" class="alert alert-warning py-2 px-3 small rounded-3 mb-3 d-none"></div>
 
     <div class="cuisine-kpi-grid">
         <div class="cuisine-kpi-card">
@@ -184,7 +194,100 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        if (!window.Echo) return;
+        const btnAlertes = document.getElementById('btn-activer-alertes');
+        const texteBtnAlertes = document.getElementById('texte-btn-alertes');
+        const messageAlertes = document.getElementById('message-alertes');
+
+        let audioCtx = null;
+        let audioPret = false;
+
+        const debloquerAudio = () => {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                audioPret = true;
+            } catch (_) {}
+        };
+
+        document.addEventListener('pointerdown', debloquerAudio, { once: true });
+
+        const jouerSon = () => {
+            if (!audioCtx || !audioPret) return;
+            try {
+                const t0 = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, t0);
+                osc.frequency.setValueAtTime(1318.51, t0 + 0.14);
+
+                gain.gain.setValueAtTime(0.001, t0);
+                gain.gain.linearRampToValueAtTime(0.12, t0 + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.36);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t0);
+                osc.stop(t0 + 0.38);
+            } catch (_) {}
+        };
+
+        const mettreAJourBouton = () => {
+            if (!btnAlertes || !texteBtnAlertes) return;
+
+            if (!('Notification' in window)) {
+                texteBtnAlertes.textContent = 'Son activé';
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                texteBtnAlertes.textContent = 'Alertes activées';
+                btnAlertes.classList.remove('btn-outline-light');
+                btnAlertes.classList.add('btn-success', 'text-white');
+                messageAlertes?.classList.add('d-none');
+            } else if (Notification.permission === 'denied') {
+                texteBtnAlertes.textContent = 'Notifications bloquées';
+                if (messageAlertes) {
+                    messageAlertes.textContent = 'Les notifications sont bloquées dans votre navigateur. Ouvrez les paramètres du site pour les autoriser.';
+                    messageAlertes.classList.remove('d-none');
+                }
+            }
+        };
+
+        btnAlertes?.addEventListener('click', async () => {
+            debloquerAudio();
+            jouerSon();
+
+            if ('Notification' in window) {
+                if (Notification.permission === 'default') {
+                    try {
+                        await Notification.requestPermission();
+                    } catch (_) {}
+                }
+            } else if (messageAlertes) {
+                messageAlertes.textContent = 'Votre navigateur ne supporte pas les notifications système, mais le son est activé.';
+                messageAlertes.classList.remove('d-none');
+            }
+
+            mettreAJourBouton();
+        });
+
+        mettreAJourBouton();
+
+        const envoyerAlerteCuisine = (titre, message) => {
+            jouerSon();
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(titre, { body: message });
+                } catch (_) {}
+            }
+        };
+
+        const estStatutValide = (statut) => {
+            return statut === 'Validee' || statut === 'validee';
+        };
 
         const rafraichirSiPasDeModale = () => {
             const modalOuverte = document.querySelector('.modal.show');
@@ -193,16 +296,32 @@
             }
         };
 
-        // Écoute les changements de statut (ex. quand le serveur valide une commande -> Validee)
+        if (!window.Echo) return;
+
         window.Echo.channel('cuisine.commandes')
-            .listen('.StatutCommandeMisAJour', () => {
+            .listen('.StatutCommandeMisAJour', (event) => {
+                const statut = event?.statut || event?.commande?.statut;
+                if (estStatutValide(statut)) {
+                    const ref = event?.code_suivi || event?.commande?.code_suivi || event?.id || '';
+                    envoyerAlerteCuisine(
+                        'Nouveau bon en cuisine',
+                        ref ? 'Commande #' + ref + ' validée à préparer' : 'Une nouvelle commande validée est arrivée'
+                    );
+                }
                 rafraichirSiPasDeModale();
             });
 
-        // Sécurité : si tu diffuses aussi StatutCommandeMisAJour sur serveur.commandes ou un canal général
         window.Echo.channel('serveur.commandes')
             .listen('.StatutCommandeMisAJour', (event) => {
-                if (event && (event.statut === 'Validee' || event.statut === 'EnCours' || event.statut === 'Prete')) {
+                const statut = event?.statut || event?.commande?.statut;
+                if (estStatutValide(statut)) {
+                    const ref = event?.code_suivi || event?.commande?.code_suivi || event?.id || '';
+                    envoyerAlerteCuisine(
+                        'Nouveau bon en cuisine',
+                        ref ? 'Commande #' + ref + ' validée à préparer' : 'Une nouvelle commande validée est arrivée'
+                    );
+                }
+                if (event && (estStatutValide(statut) || statut === 'EnCours' || statut === 'Prete' || statut === 'en_cours' || statut === 'prete')) {
                     rafraichirSiPasDeModale();
                 }
             });
