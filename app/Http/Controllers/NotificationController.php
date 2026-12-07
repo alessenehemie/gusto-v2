@@ -13,7 +13,7 @@ class NotificationController extends Controller
         $destinataire = $request->query('destinataire');
 
         $query = Notification::query()
-            ->with(['commande.table'])
+            ->with(['commande.tableRestaurant'])
             ->where('lue', false)
             ->orderByDesc('id');
 
@@ -25,6 +25,7 @@ class NotificationController extends Controller
 
         $items = $notifications->map(function (Notification $n) {
             $title = match ($n->type) {
+                'commande_recue'    => 'Commande reçue',
                 'nouvelle_commande' => 'Nouvelle commande',
                 'commande_prete'    => 'Commande prête',
                 'alerte_stock'      => 'Alerte stock bas',
