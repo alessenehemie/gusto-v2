@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\PlatController;
@@ -6,8 +7,9 @@ use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
 use App\Http\Controllers\Client\PanierController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Cuisinier\DashboardController as CuisinierDashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Serveur\DashboardController as ServeurDashboardController;
 use App\Http\Middleware\VerifierTableQr;
 use App\Models\Categorie;
@@ -43,16 +45,13 @@ Route::get('/', function () {
 Route::get('/carte/categorie/{categorie}', [MenuController::class, 'vitrineCategorie'])
     ->name('vitrine.categorie');
 
-
 Route::middleware(VerifierTableQr::class)->group(function () {
-
     Route::get('/table/{jeton}', [MenuController::class, 'show'])
         ->name('client.menu.table');
 
     Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])
         ->name('client.menu.categorie');
 
-    
     Route::post('/panier/ajouter/{plat}', [PanierController::class, 'ajouter'])
         ->name('client.panier.ajouter');
 
@@ -69,14 +68,11 @@ Route::middleware(VerifierTableQr::class)->group(function () {
         ->name('client.panier.valider');
 });
 
-
-
 Route::get('/commande/suivi/{code_suivi}', [PanierController::class, 'suivi'])
     ->name('client.commande.suivi');
 
 Route::get('/commande/suivi/{code_suivi}/statut', [PanierController::class, 'statutJson'])
     ->name('client.commande.statut');
-
 
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user();
@@ -94,6 +90,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::patch('/{notification}/lire', [NotificationController::class, 'markAsRead'])->name('lire');
+        Route::post('/tout-lire', [NotificationController::class, 'markAllAsRead'])->name('tout-lire');
+    });
 });
 
 Route::middleware(['auth', 'role:admin'])
@@ -127,7 +129,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     });
 
-
 Route::middleware(['auth', 'role:serveur'])
     ->prefix('serveur')
     ->name('serveur.')
@@ -137,6 +138,7 @@ Route::middleware(['auth', 'role:serveur'])
         Route::patch('/commandes/{commande}/refuser', [ServeurDashboardController::class, 'refuser'])->name('commandes.refuser');
         Route::patch('/commandes/{commande}/servir', [ServeurDashboardController::class, 'servir'])->name('commandes.servir');
     });
+
 Route::middleware(['auth', 'role:cuisinier'])
     ->prefix('cuisinier')
     ->name('cuisinier.')
@@ -145,4 +147,5 @@ Route::middleware(['auth', 'role:cuisinier'])
         Route::patch('/commandes/{commande}/preparer', [CuisinierDashboardController::class, 'preparer'])->name('commandes.preparer');
         Route::patch('/commandes/{commande}/pret', [CuisinierDashboardController::class, 'pret'])->name('commandes.pret');
     });
+
 require __DIR__.'/auth.php';

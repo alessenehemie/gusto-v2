@@ -7,6 +7,7 @@ use App\Models\Ingredient;
 use App\Models\MouvementStock;
 use App\Models\Plat;
 use App\Models\Recette;
+use App\Services\StockNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,10 @@ use Illuminate\View\View;
 
 class StockController extends Controller
 {
+    public function __construct(
+        private readonly StockNotificationService $stockNotifications
+    ) {}
+
     public function index(Request $request): View
     {
         $filtre = $request->string('filtre')->toString();
@@ -72,8 +77,8 @@ class StockController extends Controller
             'date_peremption' => ['nullable', 'date'],
         ]);
 
-        DB::transaction(function () use ($data) {
-            $ingredient = Ingredient::query()->create([
+        $ingredient = DB::transaction(function () use ($data) {
+            $created = Ingredient::query()->create([
                 'nom' => $data['nom'],
                 'unite' => $data['unite'],
                 'quantite_stock' => $data['quantite_stock'],
@@ -83,7 +88,7 @@ class StockController extends Controller
 
             if ((float) $data['quantite_stock'] > 0) {
                 MouvementStock::query()->create([
-                    'ingredient_id' => $ingredient->id,
+                    'ingredient_id' => $created->id,
                     'type' => 'entree',
                     'quantite' => $data['quantite_stock'],
                     'motif' => 'Stock initial à la création',
@@ -91,7 +96,11 @@ class StockController extends Controller
                     'commande_id' => null,
                 ]);
             }
+
+            return $created;
         });
+
+        $this->stockNotifications->verifierIngredient($ingredient, Auth::id());
 
         return back()->with('status', 'Ingrédient ajouté au stock.');
     }
@@ -111,6 +120,8 @@ class StockController extends Controller
             'seuil_min' => $data['seuil_min'],
             'date_peremption' => $data['date_peremption'] ?? null,
         ]);
+
+        $this->stockNotifications->verifierIngredient($ingredient, Auth::id());
 
         return back()->with('status', 'Informations de l\'ingrédient mises à jour.');
     }
@@ -168,6 +179,8 @@ class StockController extends Controller
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        $this->stockNotifications->verifierIngredient($ingredient, Auth::id());
 
         return back()->with('status', 'Mouvement de stock enregistré.');
     }

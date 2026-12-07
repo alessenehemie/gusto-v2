@@ -7,6 +7,7 @@ use App\Events\StatutCommandeMisAJour;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\TableRestaurant;
+use App\Services\CommandeNotificationService;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,8 @@ use RuntimeException;
 class DashboardController extends Controller
 {
     public function __construct(
-        private readonly StockService $stockService
+        private readonly StockService $stockService,
+        private readonly CommandeNotificationService $commandeNotifications
     ) {}
 
     public function index(): View
@@ -99,6 +101,8 @@ class DashboardController extends Controller
         } catch (RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        $this->commandeNotifications->notifierNouvelleCommandeCuisine($commandeMiseAJour, $request->user()?->id);
 
         StatutCommandeMisAJour::dispatch($commandeMiseAJour);
 

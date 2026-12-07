@@ -31,7 +31,7 @@
     <div class="dropdown-menu dropdown-menu-end gusto-bell__menu">
         <div class="gusto-bell__header">
             <span class="gusto-bell__title">Notifications</span>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-nowrap">
                 <span class="gusto-bell__subcount" data-bell-subcount>{{ $unreadCount }} non lue(s)</span>
                 @if ($markReadUrl)
                     <button type="button" class="gusto-bell__clear" data-bell-mark-read>
@@ -80,12 +80,13 @@
                 min-height: 44px;
                 padding: 0 0.75rem;
                 border-radius: 10px;
-                background: var(--gusto-surface, #1e1b18);
-                color: var(--gusto-cream, #faf5ec);
-                border: 1px solid var(--gusto-border, rgba(250, 245, 236, 0.14));
+                background-color: var(--gusto-surface, #1f1b17) !important;
+                color: var(--gusto-cream, #faf5ec) !important;
+                border: 1px solid var(--gusto-border, rgba(250, 245, 236, 0.14)) !important;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                gap: 0.25rem;
                 font-size: 1.05rem;
                 cursor: pointer;
                 transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -93,12 +94,12 @@
 
             .gusto-bell__btn:hover,
             .gusto-bell__btn:focus-visible {
-                background: var(--gusto-surface-2, #28231e);
-                border-color: rgba(230, 74, 25, 0.55);
+                background-color: var(--gusto-surface-2, #28231e) !important;
+                border-color: rgba(230, 74, 25, 0.55) !important;
             }
 
             .gusto-bell__badge {
-                display: none;
+                display: none !important;
                 position: absolute;
                 top: -5px;
                 right: -5px;
@@ -106,8 +107,8 @@
                 height: 20px;
                 padding: 0 5px;
                 border-radius: 999px;
-                background: var(--gusto-accent, #e64a19);
-                color: #fff;
+                background-color: var(--gusto-accent, #e64a19) !important;
+                color: #ffffff !important;
                 font-size: 0.7rem;
                 font-weight: 800;
                 line-height: 20px;
@@ -116,17 +117,18 @@
             }
 
             .gusto-bell__badge.is-visible {
-                display: inline-block;
+                display: inline-block !important;
             }
 
             .gusto-bell__menu {
-                width: 320px;
+                width: 340px;
                 max-width: 92vw;
-                padding: 0;
+                padding: 0 !important;
                 margin-top: 0.5rem !important;
-                background: var(--gusto-surface, #1e1b18);
-                color: var(--gusto-ink, #f7f2e8);
-                border: 1px solid var(--gusto-border, rgba(250, 245, 236, 0.16));
+                z-index: 1050;
+                background-color: var(--gusto-surface, #1f1b17) !important;
+                color: var(--gusto-ink, #f7f2e8) !important;
+                border: 1px solid var(--gusto-border, rgba(250, 245, 236, 0.16)) !important;
                 border-radius: 14px;
                 box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
                 overflow: hidden;
@@ -135,6 +137,7 @@
             .gusto-bell__header {
                 padding: 0.75rem 1rem;
                 border-bottom: 1px solid var(--gusto-border, rgba(250, 245, 236, 0.12));
+                background-color: var(--gusto-surface-2, #28231e) !important;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
@@ -145,21 +148,24 @@
                 font-weight: 700;
                 font-size: 0.92rem;
                 color: var(--gusto-cream, #faf5ec);
+                white-space: nowrap;
             }
 
             .gusto-bell__subcount {
                 font-size: 0.76rem;
                 color: var(--gusto-muted, #b5aca0);
+                white-space: nowrap;
             }
 
             .gusto-bell__clear {
-                background: transparent;
-                border: none;
-                padding: 0.2rem 0.4rem;
+                background: transparent !important;
+                border: none !important;
+                padding: 0.2rem 0.4rem !important;
                 font-size: 0.76rem;
                 font-weight: 700;
-                color: var(--gusto-gold, #f2b138);
+                color: var(--gusto-gold, #f2b138) !important;
                 cursor: pointer;
+                white-space: nowrap;
             }
 
             .gusto-bell__clear:hover {
@@ -169,6 +175,7 @@
             .gusto-bell__list {
                 max-height: 300px;
                 overflow-y: auto;
+                background-color: var(--gusto-surface, #1f1b17) !important;
             }
 
             .gusto-bell__item {

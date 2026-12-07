@@ -6,12 +6,17 @@ use App\Enums\StatutCommande;
 use App\Events\StatutCommandeMisAJour;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
+use App\Services\CommandeNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly CommandeNotificationService $commandeNotifications
+    ) {}
+
     public function index(): View
     {
         $statutsCuisine = [
@@ -86,8 +91,15 @@ class DashboardController extends Controller
             'cuisinier_id' => $commande->cuisinier_id ?? $request->user()?->id,
         ]);
 
-        StatutCommandeMisAJour::dispatch($commande->fresh());
+        $commandeMiseAJour = $commande->fresh();
 
-        return back()->with('status', "Commande #{$commande->code_suivi} marquée comme prête.");
+        $this->commandeNotifications->notifierCommandePreteServeur(
+            $commandeMiseAJour,
+            $request->user()?->id
+        );
+
+        StatutCommandeMisAJour::dispatch($commandeMiseAJour);
+
+        return back()->with('status', "Commande #{$commandeMiseAJour->code_suivi} marquée comme prête.");
     }
 }

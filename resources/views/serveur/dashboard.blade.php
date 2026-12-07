@@ -2,15 +2,6 @@
 
 @section('title', 'Poste Salle')
 
-@push('header-actions')
-    <x-notification-bell
-        :count="$notificationsCount ?? 0"
-        :items="$notificationsItems ?? []"
-        :feed-url="Route::has('serveur.notifications.feed') ? route('serveur.notifications.feed') : null"
-        :mark-read-url="Route::has('serveur.notifications.read') ? route('serveur.notifications.read') : null"
-    />
-@endpush
-
 @push('styles')
 <style>
     .serveur-kpi-grid {

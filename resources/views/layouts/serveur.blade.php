@@ -229,6 +229,149 @@
             border-color: rgba(230, 74, 25, 0.5);
         }
 
+        /* Composant cloche de notification */
+        .gusto-bell {
+            position: relative;
+            display: inline-block;
+        }
+
+        .gusto-bell__btn {
+            position: relative;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0 0.75rem;
+            border-radius: 10px;
+            background-color: var(--gusto-surface) !important;
+            color: var(--gusto-ink) !important;
+            border: 1px solid var(--gusto-border) !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .gusto-bell__btn:hover,
+        .gusto-bell__btn:focus-visible {
+            background-color: var(--gusto-surface-2) !important;
+            border-color: rgba(230, 74, 25, 0.55) !important;
+        }
+
+        .gusto-bell__badge {
+            display: none !important;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background-color: var(--gusto-accent) !important;
+            color: #ffffff !important;
+            font-size: 0.7rem;
+            font-weight: 800;
+            line-height: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .gusto-bell__badge.is-visible {
+            display: inline-block !important;
+        }
+
+        .gusto-bell__menu {
+            width: 340px;
+            max-width: 92vw;
+            padding: 0 !important;
+            margin-top: 0.5rem !important;
+            z-index: 1060;
+            background-color: var(--gusto-surface) !important;
+            color: var(--gusto-ink) !important;
+            border: 1px solid var(--gusto-border) !important;
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .gusto-bell__header {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--gusto-border);
+            background-color: var(--gusto-surface-2) !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .gusto-bell__title {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--gusto-ink);
+            white-space: nowrap;
+        }
+
+        .gusto-bell__subcount {
+            font-size: 0.76rem;
+            color: var(--gusto-muted);
+            white-space: nowrap;
+        }
+
+        .gusto-bell__clear {
+            background: transparent !important;
+            border: none !important;
+            padding: 0.2rem 0.4rem !important;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--gusto-gold) !important;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .gusto-bell__clear:hover {
+            text-decoration: underline;
+        }
+
+        .gusto-bell__list {
+            max-height: 300px;
+            overflow-y: auto;
+            background-color: var(--gusto-surface) !important;
+        }
+
+        .gusto-bell__item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--gusto-border);
+        }
+
+        .gusto-bell__item:last-child {
+            border-bottom: none;
+        }
+
+        .gusto-bell__item-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--gusto-ink);
+        }
+
+        .gusto-bell__item-body {
+            margin-top: 0.2rem;
+            font-size: 0.82rem;
+            color: var(--gusto-muted);
+        }
+
+        .gusto-bell__item-time {
+            margin-top: 0.25rem;
+            font-size: 0.72rem;
+            color: var(--gusto-gold);
+        }
+
+        .gusto-bell__empty {
+            padding: 1.25rem 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--gusto-muted);
+        }
+
         /* Zone principale avec fond hero */
         .serveur-main {
             flex: 1 0 auto;
@@ -360,6 +503,14 @@
 
         <div class="serveur-actions">
             @stack('header-actions')
+
+            @if (Route::has('notifications.index'))
+                <x-notification-bell
+                    :feed-url="route('notifications.index', ['destinataire' => 'serveur'])"
+                    :mark-read-url="Route::has('notifications.tout-lire') ? route('notifications.tout-lire', ['destinataire' => 'serveur']) : null"
+                    :poll-interval-ms="3000"
+                />
+            @endif
 
             <button type="button"
                     id="gustoServeurThemeToggle"
