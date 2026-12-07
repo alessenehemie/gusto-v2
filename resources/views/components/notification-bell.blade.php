@@ -219,40 +219,6 @@
             (function () {
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-                function renderBell(root, count, items) {
-                    const badge = root.querySelector('[data-bell-badge]');
-                    const subcount = root.querySelector('[data-bell-subcount]');
-                    const list = root.querySelector('[data-bell-list]');
-
-                    const safeCount = Math.max(0, Number(count) || 0);
-                    if (badge) {
-                        badge.textContent = safeCount > 99 ? '99+' : String(safeCount);
-                        badge.classList.toggle('is-visible', safeCount > 0);
-                    }
-                    if (subcount) {
-                        subcount.textContent = `${safeCount} non lue(s)`;
-                    }
-                    if (!list || !Array.isArray(items)) return;
-
-                    if (items.length === 0) {
-                        list.innerHTML = '<div class="gusto-bell__empty">Aucune nouvelle notification.</div>';
-                        return;
-                    }
-
-                    list.innerHTML = items.map((item) => {
-                        const title = String(item.title ?? item.titre ?? 'Notification');
-                        const body = String(item.body ?? item.message ?? '');
-                        const time = String(item.time ?? '');
-                        return `
-                            <div class="gusto-bell__item">
-                                <div class="gusto-bell__item-title">${escapeHtml(title)}</div>
-                                ${body ? `<div class="gusto-bell__item-body">${escapeHtml(body)}</div>` : ''}
-                                ${time ? `<div class="gusto-bell__item-time">${escapeHtml(time)}</div>` : ''}
-                            </div>
-                        `;
-                    }).join('');
-                }
-
                 function escapeHtml(value) {
                     const div = document.createElement('div');
                     div.textContent = value;
@@ -264,6 +230,58 @@
                     const markReadUrl = root.getAttribute('data-mark-read-url');
                     const intervalMs = Number(root.getAttribute('data-poll-interval')) || 3000;
                     const markReadBtn = root.querySelector('[data-bell-mark-read]');
+
+                    let hasLoadedOnce = false;
+                    let previousUnreadCount = Math.max(0, Number(root.querySelector('[data-bell-badge]')?.textContent) || 0);
+
+                    function renderBell(count, items, options = {}) {
+                        const notifyOnIncrease = options.notifyOnIncrease === true;
+                        const badge = root.querySelector('[data-bell-badge]');
+                        const subcount = root.querySelector('[data-bell-subcount]');
+                        const list = root.querySelector('[data-bell-list]');
+
+                        const safeCount = Math.max(0, Number(count) || 0);
+                        const safeItems = Array.isArray(items) ? items : [];
+
+                        if (badge) {
+                            badge.textContent = safeCount > 99 ? '99+' : String(safeCount);
+                            badge.classList.toggle('is-visible', safeCount > 0);
+                        }
+                        if (subcount) {
+                            subcount.textContent = `${safeCount} non lue(s)`;
+                        }
+                        if (list) {
+                            if (safeItems.length === 0) {
+                                list.innerHTML = '<div class="gusto-bell__empty">Aucune nouvelle notification.</div>';
+                            } else {
+                                list.innerHTML = safeItems.map((item) => {
+                                    const title = String(item.title ?? item.titre ?? 'Notification');
+                                    const body = String(item.body ?? item.message ?? '');
+                                    const time = String(item.time ?? '');
+                                    return `
+                                        <div class="gusto-bell__item">
+                                            <div class="gusto-bell__item-title">${escapeHtml(title)}</div>
+                                            ${body ? `<div class="gusto-bell__item-body">${escapeHtml(body)}</div>` : ''}
+                                            ${time ? `<div class="gusto-bell__item-time">${escapeHtml(time)}</div>` : ''}
+                                        </div>
+                                    `;
+                                }).join('');
+                            }
+                        }
+
+                        if (notifyOnIncrease && hasLoadedOnce && safeCount > previousUnreadCount) {
+                            document.dispatchEvent(new CustomEvent('gusto:notification-received', {
+                                detail: {
+                                    count: safeCount,
+                                    previousCount: previousUnreadCount,
+                                    items: safeItems
+                                }
+                            }));
+                        }
+
+                        previousUnreadCount = safeCount;
+                        hasLoadedOnce = true;
+                    }
 
                     if (markReadBtn && markReadUrl) {
                         markReadBtn.addEventListener('click', async () => {
@@ -278,7 +296,7 @@
                                 });
                                 if (res.ok) {
                                     const data = await res.json();
-                                    renderBell(root, data.count ?? 0, data.items ?? []);
+                                    renderBell(data.count ?? 0, data.items ?? [], { notifyOnIncrease: false });
                                 }
                             } catch (_) {}
                         });
@@ -297,7 +315,7 @@
                             });
                             if (!res.ok) return;
                             const data = await res.json();
-                            renderBell(root, data.count ?? 0, data.items ?? []);
+                            renderBell(data.count ?? 0, data.items ?? [], { notifyOnIncrease: true });
                         } catch (_) {}
                     };
 

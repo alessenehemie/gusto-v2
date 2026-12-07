@@ -96,17 +96,7 @@
                 File des commandes en cours, allergènes et envoi vers la salle.
             </p>
         </div>
-
-        <button type="button"
-                id="btn-activer-alertes"
-                class="btn btn-sm btn-outline-light"
-                style="min-height: 40px; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 10px;">
-            <i class="bi bi-bell" aria-hidden="true"></i>
-            <span id="texte-btn-alertes">Activer les alertes</span>
-        </button>
     </div>
-
-    <div id="message-alertes" class="alert alert-warning py-2 px-3 small rounded-3 mb-3 d-none"></div>
 
     <div class="cuisine-kpi-grid">
         <div class="cuisine-kpi-card">
@@ -194,10 +184,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const btnAlertes = document.getElementById('btn-activer-alertes');
-        const texteBtnAlertes = document.getElementById('texte-btn-alertes');
-        const messageAlertes = document.getElementById('message-alertes');
-
         let audioCtx = null;
         let audioPret = false;
 
@@ -234,97 +220,19 @@
             } catch (_) {}
         };
 
-        const mettreAJourBouton = () => {
-            if (!btnAlertes || !texteBtnAlertes) return;
+        document.addEventListener('gusto:notification-received', (event) => {
+            const firstItem = Array.isArray(event.detail?.items) ? event.detail.items[0] : null;
+            const titleText = firstItem?.title || firstItem?.titre || 'GUSTO';
+            const bodyText = firstItem?.body || firstItem?.message || 'Nouvelle notification reçue';
 
-            if (!('Notification' in window)) {
-                texteBtnAlertes.textContent = 'Son activé';
-                return;
-            }
-
-            if (Notification.permission === 'granted') {
-                texteBtnAlertes.textContent = 'Alertes activées';
-                btnAlertes.classList.remove('btn-outline-light');
-                btnAlertes.classList.add('btn-success', 'text-white');
-                messageAlertes?.classList.add('d-none');
-            } else if (Notification.permission === 'denied') {
-                texteBtnAlertes.textContent = 'Notifications bloquées';
-                if (messageAlertes) {
-                    messageAlertes.textContent = 'Les notifications sont bloquées dans votre navigateur. Ouvrez les paramètres du site pour les autoriser.';
-                    messageAlertes.classList.remove('d-none');
-                }
-            }
-        };
-
-        btnAlertes?.addEventListener('click', async () => {
-            debloquerAudio();
             jouerSon();
 
-            if ('Notification' in window) {
-                if (Notification.permission === 'default') {
-                    try {
-                        await Notification.requestPermission();
-                    } catch (_) {}
-                }
-            } else if (messageAlertes) {
-                messageAlertes.textContent = 'Votre navigateur ne supporte pas les notifications système, mais le son est activé.';
-                messageAlertes.classList.remove('d-none');
-            }
-
-            mettreAJourBouton();
-        });
-
-        mettreAJourBouton();
-
-        const envoyerAlerteCuisine = (titre, message) => {
-            jouerSon();
             if ('Notification' in window && Notification.permission === 'granted') {
                 try {
-                    new Notification(titre, { body: message });
+                    new Notification(titleText, { body: bodyText });
                 } catch (_) {}
             }
-        };
-
-        const estStatutValide = (statut) => {
-            return statut === 'Validee' || statut === 'validee';
-        };
-
-        const rafraichirSiPasDeModale = () => {
-            const modalOuverte = document.querySelector('.modal.show');
-            if (!modalOuverte) {
-                window.location.reload();
-            }
-        };
-
-        if (!window.Echo) return;
-
-        window.Echo.channel('cuisine.commandes')
-            .listen('.StatutCommandeMisAJour', (event) => {
-                const statut = event?.statut || event?.commande?.statut;
-                if (estStatutValide(statut)) {
-                    const ref = event?.code_suivi || event?.commande?.code_suivi || event?.id || '';
-                    envoyerAlerteCuisine(
-                        'Nouveau bon en cuisine',
-                        ref ? 'Commande #' + ref + ' validée à préparer' : 'Une nouvelle commande validée est arrivée'
-                    );
-                }
-                rafraichirSiPasDeModale();
-            });
-
-        window.Echo.channel('serveur.commandes')
-            .listen('.StatutCommandeMisAJour', (event) => {
-                const statut = event?.statut || event?.commande?.statut;
-                if (estStatutValide(statut)) {
-                    const ref = event?.code_suivi || event?.commande?.code_suivi || event?.id || '';
-                    envoyerAlerteCuisine(
-                        'Nouveau bon en cuisine',
-                        ref ? 'Commande #' + ref + ' validée à préparer' : 'Une nouvelle commande validée est arrivée'
-                    );
-                }
-                if (event && (estStatutValide(statut) || statut === 'EnCours' || statut === 'Prete' || statut === 'en_cours' || statut === 'prete')) {
-                    rafraichirSiPasDeModale();
-                }
-            });
+        });
     });
 </script>
 @endpush

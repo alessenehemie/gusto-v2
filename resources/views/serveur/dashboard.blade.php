@@ -88,14 +88,6 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="button"
-                    id="btn-activer-alertes"
-                    class="btn btn-sm btn-outline-light"
-                    style="min-height: 40px; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 10px;">
-                <i class="bi bi-bell" aria-hidden="true"></i>
-                <span id="texte-btn-alertes">Activer les alertes</span>
-            </button>
-
             @if (Route::has('serveur.tables.index'))
                 <a href="{{ route('serveur.tables.index') }}" class="btn btn-sm btn-outline-light" style="min-height: 40px; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 10px;">
                     <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
@@ -110,8 +102,6 @@
             @endif
         </div>
     </div>
-
-    <div id="message-alertes" class="alert alert-warning py-2 px-3 small rounded-3 mb-3 d-none"></div>
 
     @if ($errors->any())
         <div class="serveur-flash serveur-flash--error mb-3" role="alert">
@@ -237,10 +227,6 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const btnAlertes = document.getElementById('btn-activer-alertes');
-        const texteBtnAlertes = document.getElementById('texte-btn-alertes');
-        const messageAlertes = document.getElementById('message-alertes');
-
         let audioCtx = null;
         let audioPret = false;
 
@@ -277,93 +263,19 @@
             } catch (_) {}
         };
 
-        const mettreAJourBouton = () => {
-            if (!btnAlertes || !texteBtnAlertes) return;
+        document.addEventListener('gusto:notification-received', (event) => {
+            const firstItem = Array.isArray(event.detail?.items) ? event.detail.items[0] : null;
+            const titleText = firstItem?.title || firstItem?.titre || 'GUSTO';
+            const bodyText = firstItem?.body || firstItem?.message || 'Nouvelle notification reçue';
 
-            if (!('Notification' in window)) {
-                texteBtnAlertes.textContent = 'Son activé';
-                return;
-            }
-
-            if (Notification.permission === 'granted') {
-                texteBtnAlertes.textContent = 'Alertes activées';
-                btnAlertes.classList.remove('btn-outline-light');
-                btnAlertes.classList.add('btn-success', 'text-white');
-                messageAlertes?.classList.add('d-none');
-            } else if (Notification.permission === 'denied') {
-                texteBtnAlertes.textContent = 'Notifications bloquées';
-                if (messageAlertes) {
-                    messageAlertes.textContent = 'Les notifications sont bloquées dans votre navigateur. Ouvrez les paramètres du site pour les autoriser.';
-                    messageAlertes.classList.remove('d-none');
-                }
-            }
-        };
-
-        btnAlertes?.addEventListener('click', async () => {
-            debloquerAudio();
             jouerSon();
 
-            if ('Notification' in window) {
-                if (Notification.permission === 'default') {
-                    try {
-                        await Notification.requestPermission();
-                    } catch (_) {}
-                }
-            } else if (messageAlertes) {
-                messageAlertes.textContent = 'Votre navigateur ne supporte pas les notifications système, mais le son est activé.';
-                messageAlertes.classList.remove('d-none');
-            }
-
-            mettreAJourBouton();
-        });
-
-        mettreAJourBouton();
-
-        const envoyerAlerteServeur = (titre, message) => {
-            jouerSon();
             if ('Notification' in window && Notification.permission === 'granted') {
                 try {
-                    new Notification(titre, { body: message });
+                    new Notification(titleText, { body: bodyText });
                 } catch (_) {}
             }
-        };
-
-        if (!window.Echo) return;
-
-        window.Echo.channel('serveur.commandes')
-            .listen('.NouvelleCommandeCreee', (event) => {
-                const ordersCountEl = document.getElementById('kpi-commandes-en-cours');
-                if (ordersCountEl) {
-                    const current = parseInt(ordersCountEl.textContent || '0', 10) || 0;
-                    ordersCountEl.textContent = String(current + 1);
-                }
-
-                const ref = event?.code_suivi || event?.commande?.code_suivi || event?.id || '';
-                envoyerAlerteServeur(
-                    'Nouvelle commande en salle',
-                    ref ? 'Commande #' + ref + ' reçue' : 'Une nouvelle commande vient d’arriver'
-                );
-
-                const modalOpen = document.querySelector('.modal.show');
-                if (!modalOpen) {
-                    window.location.reload();
-                }
-            })
-            .listen('.StatutCommandeMisAJour', (event) => {
-                const statut = event?.statut || event?.commande?.statut;
-                if (statut === 'prete') {
-                    const ref = event?.code_suivi || event?.commande?.code_suivi || event?.id || '';
-                    envoyerAlerteServeur(
-                        'Plat prêt à servir',
-                        ref ? 'Commande #' + ref + ' prête en cuisine' : 'Une commande est prête'
-                    );
-                }
-
-                const modalOpen = document.querySelector('.modal.show');
-                if (!modalOpen) {
-                    window.location.reload();
-                }
-            });
+        });
     });
 </script>
 @endpush

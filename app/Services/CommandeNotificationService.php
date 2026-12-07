@@ -9,8 +9,10 @@ class CommandeNotificationService
 {
     public function notifierNouvelleCommandeCuisine(Commande $commande, ?int $userId = null): void
     {
-        $commande->loadMissing('table');
-        $tableLabel = $commande->table?->numero ?? $commande->table?->nom ?? ('#' . ($commande->table_id ?? ''));
+        $commande->loadMissing('tableRestaurant');
+
+        $table = $commande->tableRestaurant;
+        $tableLabel = $table?->numero ?? $table?->nom ?? ('#' . ($commande->table_id ?? ''));
         $ref = $commande->code_suivi ?? ('#' . $commande->id);
 
         $existeDeja = Notification::query()
@@ -34,8 +36,10 @@ class CommandeNotificationService
 
     public function notifierCommandePreteServeur(Commande $commande, ?int $userId = null): void
     {
-        $commande->loadMissing('table');
-        $tableLabel = $commande->table?->numero ?? $commande->table?->nom ?? ('#' . ($commande->table_id ?? ''));
+        $commande->loadMissing('tableRestaurant');
+
+        $table = $commande->tableRestaurant;
+        $tableLabel = $table?->numero ?? $table?->nom ?? ('#' . ($commande->table_id ?? ''));
         $ref = $commande->code_suivi ?? ('#' . $commande->id);
 
         $existeDeja = Notification::query()
