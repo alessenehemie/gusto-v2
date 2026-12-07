@@ -8,6 +8,7 @@ use App\Models\Commande;
 use App\Models\CommandeLigne;
 use App\Models\Plat;
 use App\Models\TableRestaurant;
+use App\Services\CommandeNotificationService;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,8 @@ class PanierController extends Controller
     public const COMMENTAIRE_MAX = 200;
 
     public function __construct(
-        private readonly StockService $stockService
+        private readonly StockService $stockService,
+        private readonly CommandeNotificationService $notificationService
     ) {}
 
     public function ajouter(Request $request, Plat $plat): RedirectResponse
@@ -241,6 +243,8 @@ class PanierController extends Controller
 
             return $commande;
         });
+
+        $this->notificationService->notifierCommandeRecueServeur($commande);
 
         $request->session()->forget(self::SESSION_KEY);
         $request->session()->put('gusto.dernier_code_suivi', $commande->code_suivi);
