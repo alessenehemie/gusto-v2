@@ -1,12 +1,12 @@
 <?php
-
+use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\PlatController;
+use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
 use App\Http\Controllers\Client\PanierController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\admin\StockController;
 use App\Http\Controllers\Cuisinier\DashboardController as CuisinierDashboardController;
 use App\Http\Controllers\Serveur\DashboardController as ServeurDashboardController;
 use App\Http\Middleware\VerifierTableQr;
@@ -123,8 +123,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('plats/{plat}/recettes', [StockController::class, 'storeRecette'])->name('plats.recettes.store');
         Route::put('recettes/{recette}', [StockController::class, 'updateRecette'])->name('recettes.update');
         Route::delete('recettes/{recette}', [StockController::class, 'destroyRecette'])->name('recettes.destroy');
-    });
 
+        Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
+    });
 
 
 Route::middleware(['auth', 'role:serveur'])
