@@ -6,7 +6,9 @@ use App\Http\Controllers\Admin\TableRestaurantController;
 use App\Http\Controllers\Client\MenuController;
 use App\Http\Controllers\Client\PanierController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\admin\StockController;
 use App\Http\Controllers\Cuisinier\DashboardController as CuisinierDashboardController;
+use App\Http\Controllers\Serveur\DashboardController as ServeurDashboardController;
 use App\Http\Middleware\VerifierTableQr;
 use App\Models\Categorie;
 use App\Models\Plat;
@@ -111,9 +113,19 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('tables/{table}/regenerer-qr', [TableRestaurantController::class, 'regenererQr'])->name('tables.regenerer-qr');
         Route::get('tables/{table}/qr.svg', [TableRestaurantController::class, 'telechargerQr'])->name('tables.qr.svg');
         Route::delete('tables/{table}', [TableRestaurantController::class, 'destroy'])->name('tables.destroy');
+
+        Route::get('stocks', [StockController::class, 'index'])->name('stocks.index');
+        Route::post('ingredients', [StockController::class, 'storeIngredient'])->name('ingredients.store');
+        Route::put('ingredients/{ingredient}', [StockController::class, 'updateIngredient'])->name('ingredients.update');
+        Route::delete('ingredients/{ingredient}', [StockController::class, 'destroyIngredient'])->name('ingredients.destroy');
+        Route::post('ingredients/{ingredient}/ajustement', [StockController::class, 'ajusterStock'])->name('ingredients.ajustement');
+
+        Route::post('plats/{plat}/recettes', [StockController::class, 'storeRecette'])->name('plats.recettes.store');
+        Route::put('recettes/{recette}', [StockController::class, 'updateRecette'])->name('recettes.update');
+        Route::delete('recettes/{recette}', [StockController::class, 'destroyRecette'])->name('recettes.destroy');
     });
 
-use App\Http\Controllers\Serveur\DashboardController as ServeurDashboardController;
+
 
 Route::middleware(['auth', 'role:serveur'])
     ->prefix('serveur')

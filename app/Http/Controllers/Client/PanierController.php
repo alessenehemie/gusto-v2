@@ -8,18 +8,24 @@ use App\Models\Commande;
 use App\Models\CommandeLigne;
 use App\Models\Plat;
 use App\Models\TableRestaurant;
+use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use RuntimeException;
 
 class PanierController extends Controller
 {
     public const SESSION_KEY = 'gusto.panier';
     public const QUANTITE_MAX = 50;
     public const COMMENTAIRE_MAX = 200;
+
+    public function __construct(
+        private readonly StockService $stockService
+    ) {}
 
     public function ajouter(Request $request, Plat $plat): RedirectResponse
     {
@@ -204,6 +210,14 @@ class PanierController extends Controller
             ];
         }
 
+        try {
+            $this->stockService->verifierPourLignes($lignesAEnregistrer);
+        } catch (RuntimeException $e) {
+            return back()->withErrors([
+                'panier' => $e->getMessage(),
+            ]);
+        }
+
         $commande = DB::transaction(function () use ($table, $validated, $totalCommande, $lignesAEnregistrer) {
             $commande = Commande::create([
                 'table_restaurant_id' => $table->id,
@@ -236,39 +250,34 @@ class PanierController extends Controller
             ->with('status', "Commande #{$commande->code_suivi} transmise pour la Table {$table->numero} !");
     }
 
-   
-public function suivi(string $codeSuivi): View
-{
-    
-    $commande = Commande::query()
-        ->with(['lignes.plat', 'tableRestaurant.restaurant'])
-        ->where('code_suivi', $codeSuivi)
-        ->firstOrFail();
+    public function suivi(string $codeSuivi): View
+    {
+        $commande = Commande::query()
+            ->with(['lignes.plat', 'tableRestaurant.restaurant'])
+            ->where('code_suivi', $codeSuivi)
+            ->firstOrFail();
 
-    
-    $table = $commande->tableRestaurant;
+        $table = $commande->tableRestaurant;
 
-    return view('frontend.commande-suivi', [
-        'table' => $table,
-        'restaurant' => $table->restaurant,
-        'commande' => $commande,
-    ]);
-}
+        return view('frontend.commande-suivi', [
+            'table' => $table,
+            'restaurant' => $table->restaurant,
+            'commande' => $commande,
+        ]);
+    }
 
+    public function statutJson(string $codeSuivi): JsonResponse
+    {
+        $commande = Commande::query()
+            ->where('code_suivi', $codeSuivi)
+            ->firstOrFail();
 
-   
-public function statutJson(string $codeSuivi): JsonResponse
-{
-    $commande = Commande::query()
-        ->where('code_suivi', $codeSuivi)
-        ->firstOrFail();
-
-    return response()->json([
-        'statut' => $commande->statut->value,
-        'label' => $commande->statut->label(),
-        'motif_refus' => $commande->motif_refus,
-    ]);
-}
+        return response()->json([
+            'statut' => $commande->statut->value,
+            'label' => $commande->statut->label(),
+            'motif_refus' => $commande->motif_refus,
+        ]);
+    }
 
     private function genererCodeSuivi(): string
     {

@@ -7,12 +7,19 @@ use App\Events\StatutCommandeMisAJour;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\TableRestaurant;
+use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use RuntimeException;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly StockService $stockService
+    ) {}
+
     public function index(): View
     {
         $statutsActifs = [
@@ -65,16 +72,37 @@ class DashboardController extends Controller
             );
         }
 
-        $commande->update([
-            'statut' => StatutCommande::Validee,
-            'serveur_id' => $request->user()?->id,
-            'transmise_at' => $commande->transmise_at ?? now(),
-            'motif_refus' => null,
-        ]);
+        try {
+            $commandeMiseAJour = DB::transaction(function () use ($request, $commande): Commande {
+                $commandeVerrouillee = Commande::query()
+                    ->whereKey($commande->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        StatutCommandeMisAJour::dispatch($commande->fresh());
+                if (! $commandeVerrouillee->statut->peutPasserA(StatutCommande::Validee)) {
+                    throw new RuntimeException(
+                        "La commande #{$commandeVerrouillee->code_suivi} ne peut plus être validée."
+                    );
+                }
 
-        return back()->with('status', "Commande #{$commande->code_suivi} validée.");
+                $this->stockService->consommerPourCommande($commandeVerrouillee, $request->user()?->id);
+
+                $commandeVerrouillee->update([
+                    'statut' => StatutCommande::Validee,
+                    'serveur_id' => $request->user()?->id,
+                    'transmise_at' => $commandeVerrouillee->transmise_at ?? now(),
+                    'motif_refus' => null,
+                ]);
+
+                return $commandeVerrouillee->fresh();
+            });
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        StatutCommandeMisAJour::dispatch($commandeMiseAJour);
+
+        return back()->with('status', "Commande #{$commandeMiseAJour->code_suivi} validée et stock mis à jour.");
     }
 
     public function refuser(Request $request, Commande $commande): RedirectResponse
@@ -93,15 +121,30 @@ class DashboardController extends Controller
             'motif_refus.max' => 'Le motif de refus ne doit pas dépasser 255 caractères.',
         ]);
 
-        $commande->update([
-            'statut' => StatutCommande::Refusee,
-            'serveur_id' => $request->user()?->id,
-            'motif_refus' => trim($validated['motif_refus']),
-        ]);
+        $commandeMiseAJour = DB::transaction(function () use ($request, $commande, $validated): Commande {
+            $commandeVerrouillee = Commande::query()
+                ->whereKey($commande->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        StatutCommandeMisAJour::dispatch($commande->fresh());
+            $this->stockService->restaurerPourCommande(
+                $commandeVerrouillee,
+                $request->user()?->id,
+                'Refus commande'
+            );
 
-        return back()->with('status', "Commande #{$commande->code_suivi} refusée.");
+            $commandeVerrouillee->update([
+                'statut' => StatutCommande::Refusee,
+                'serveur_id' => $request->user()?->id,
+                'motif_refus' => trim($validated['motif_refus']),
+            ]);
+
+            return $commandeVerrouillee->fresh();
+        });
+
+        StatutCommandeMisAJour::dispatch($commandeMiseAJour);
+
+        return back()->with('status', "Commande #{$commandeMiseAJour->code_suivi} refusée.");
     }
 
     public function servir(Request $request, Commande $commande): RedirectResponse

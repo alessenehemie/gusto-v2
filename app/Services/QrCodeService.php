@@ -346,7 +346,7 @@ class QrCodeService
 
     private function placerFormatInfo(array &$matrix, int $size): void
     {
-        // ECC L (01) + Mask 0 (000) => 01000 => BCH bits = 010001011110110
+        
         $formatBits = [0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0];
 
         $coordsA = [

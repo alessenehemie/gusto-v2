@@ -135,16 +135,25 @@
             padding: 1rem 0.85rem;
             display: flex;
             flex-direction: column;
-            gap: 0.3rem;
+            gap: 0.35rem;
         }
 
+        /* Grands titres de rubrique vs sous-éléments / liens */
         .admin-nav-section {
-            font-size: 0.7rem;
-            font-weight: 700;
+            font-size: 0.78rem;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--gusto-muted);
-            padding: 0.75rem 0.65rem 0.3rem;
+            letter-spacing: 0.08em;
+            color: var(--gusto-gold);
+            margin-top: 0.65rem;
+            padding: 0.7rem 0.65rem 0.25rem;
+            border-top: 1px solid var(--gusto-border);
+        }
+
+        .admin-nav-section:first-child {
+            margin-top: 0;
+            padding-top: 0.2rem;
+            border-top: none;
         }
 
         .admin-nav-link {
@@ -152,21 +161,25 @@
             align-items: center;
             gap: 0.65rem;
             min-height: 44px;
-            padding: 0.55rem 0.75rem;
+            padding: 0.55rem 0.75rem 0.55rem 1.05rem;
             border-radius: 10px;
-            color: var(--gusto-muted);
+            color: var(--gusto-ink);
+            opacity: 0.88;
             text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
         }
 
         .admin-nav-link:hover {
+            opacity: 1;
             color: var(--gusto-ink);
             background: var(--gusto-surface-2);
         }
 
         .admin-nav-link.is-active {
+            opacity: 1;
+            font-weight: 700;
             color: #fff;
             background: var(--gusto-accent);
         }
@@ -210,8 +223,8 @@
 
         .admin-page-title {
             margin: 0;
-            font-size: 1.15rem;
-            font-weight: 700;
+            font-size: 1.2rem;
+            font-weight: 800;
             color: var(--gusto-ink);
         }
 
@@ -262,6 +275,21 @@
             margin: 0 auto;
         }
 
+        .admin-main h1,
+        .admin-main .h1,
+        .admin-main .h2,
+        .admin-main .h3 {
+            font-weight: 800;
+            color: var(--gusto-ink);
+        }
+
+        .admin-main .h4,
+        .admin-main .h5,
+        .admin-main .card-header {
+            font-weight: 700;
+            color: var(--gusto-ink);
+        }
+
         .admin-flash {
             border-radius: 12px;
             padding: 0.85rem 1.15rem;
@@ -295,10 +323,40 @@
             gap: 1rem;
         }
 
-        /* Cohérence des contrôles et surfaces en mode jour */
-        html[data-theme="light"] .form-control,
-        html[data-theme="light"] .form-select,
-        html[data-theme="light"] textarea {
+        /* Cohérence des cartes, tableaux et contrôles en mode sombre et mode jour */
+        .admin-main .card,
+        .admin-main .table {
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        .admin-main .card {
+            background-color: var(--gusto-surface);
+        }
+
+        .admin-main .card-header {
+            background-color: var(--gusto-surface-2);
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        .admin-main .table > :not(caption) > * > * {
+            background-color: transparent;
+            color: var(--gusto-ink);
+            border-bottom-color: var(--gusto-border);
+        }
+
+        .admin-main .form-control,
+        .admin-main .form-select,
+        .admin-main textarea {
+            background-color: var(--gusto-surface-2);
+            color: var(--gusto-ink);
+            border-color: var(--gusto-border);
+        }
+
+        html[data-theme="light"] .admin-main .form-control,
+        html[data-theme="light"] .admin-main .form-select,
+        html[data-theme="light"] .admin-main textarea {
             background-color: #ffffff;
             color: var(--gusto-ink);
             border-color: var(--gusto-border);
@@ -333,15 +391,32 @@
             }
             .admin-nav {
                 flex-direction: row;
+                align-items: center;
                 overflow-x: auto;
                 padding: 0.6rem 0.85rem;
+                gap: 0.4rem;
             }
-            .admin-nav-section,
+            .admin-nav-section {
+                display: inline-flex;
+                align-items: center;
+                white-space: nowrap;
+                margin-top: 0;
+                padding: 0.3rem 0.55rem;
+                border-top: none;
+                border-left: 2px solid var(--gusto-gold);
+                font-size: 0.72rem;
+            }
+            .admin-nav-link {
+                white-space: nowrap;
+                min-height: 36px;
+                padding: 0.4rem 0.65rem;
+                font-size: 0.82rem;
+            }
             .admin-sidebar__bottom {
                 display: none;
             }
             .admin-main {
-                padding: 1rem;
+                padding: 0.85rem;
             }
         }
     </style>
@@ -388,6 +463,16 @@
                     </a>
                 @endif
 
+                <div class="admin-nav-section">Stocks &amp; Recettes</div>
+
+                @if (Route::has('admin.stocks.index'))
+                    <a href="{{ route('admin.stocks.index') }}"
+                       class="admin-nav-link {{ request()->routeIs('admin.stocks.*', 'admin.ingredients.*', 'admin.plats.recettes.*', 'admin.recettes.*') ? 'is-active' : '' }}">
+                        <i class="bi bi-box-seam" aria-hidden="true"></i>
+                        <span>Stocks &amp; Recettes</span>
+                    </a>
+                @endif
+
                 <div class="admin-nav-section">Salle &amp; QR Codes</div>
 
                 @if (Route::has('admin.tables.index'))
@@ -418,10 +503,7 @@
             </nav>
         </div>
 
-        <div class="admin-sidebar__bottom">
-            <div>GUSTO · Back-office</div>
-            <div>{{ now()->timezone('Africa/Abidjan')->format('d/m/Y') }}</div>
-        </div>
+        
     </aside>
 
     <div class="admin-shell">
