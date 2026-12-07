@@ -125,17 +125,17 @@
     <div class="serveur-kpi-grid">
         <div class="serveur-kpi-card">
             <div class="serveur-kpi-label">Tables actives</div>
-            <div class="serveur-kpi-value">{{ $tablesActives ?? 0 }}</div>
+            <div id="kpi-tables-actives" class="serveur-kpi-value">{{ $tablesActives ?? 0 }}</div>
         </div>
 
         <div class="serveur-kpi-card">
             <div class="serveur-kpi-label">Commandes en cours</div>
-            <div class="serveur-kpi-value">{{ $commandesEnCours ?? 0 }}</div>
+            <div id="kpi-commandes-en-cours" class="serveur-kpi-value">{{ $commandesEnCours ?? 0 }}</div>
         </div>
 
         <div class="serveur-kpi-card">
             <div class="serveur-kpi-label">Plats prêts à servir</div>
-            <div class="serveur-kpi-value" style="color: var(--gusto-gold);">{{ $platsPrets ?? 0 }}</div>
+            <div id="kpi-plats-prets" class="serveur-kpi-value" style="color: var(--gusto-gold);">{{ $platsPrets ?? 0 }}</div>
         </div>
     </div>
 
@@ -145,80 +145,82 @@
         $commandesList = $commandes ?? collect();
     @endphp
 
-    @if ($commandesList->isNotEmpty())
-        <div class="serveur-orders-grid">
-            @foreach ($commandesList as $commande)
-                @php
-                    $statutEnum = $commande->statut instanceof \App\Enums\StatutCommande
-                        ? $commande->statut
-                        : \App\Enums\StatutCommande::tryFrom((string) ($commande->statut ?? ''));
-                    $refCommande = $commande->code_suivi ?? $commande->numero ?? $commande->id;
-                @endphp
+    <div id="serveur-orders-container">
+        @if ($commandesList->isNotEmpty())
+            <div id="serveur-orders-grid" class="serveur-orders-grid">
+                @foreach ($commandesList as $commande)
+                    @php
+                        $statutEnum = $commande->statut instanceof \App\Enums\StatutCommande
+                            ? $commande->statut
+                            : \App\Enums\StatutCommande::tryFrom((string) ($commande->statut ?? ''));
+                        $refCommande = $commande->code_suivi ?? $commande->numero ?? $commande->id;
+                    @endphp
 
-                <x-order-card :commande="$commande" :show-table="true" :show-allergens="true">
-                    <x-slot:actions>
-                        <div class="d-flex flex-wrap align-items-center gap-2 w-100">
-                            @if ($statutEnum?->peutPasserA(\App\Enums\StatutCommande::Validee) && Route::has('serveur.commandes.valider'))
-                                <button type="button"
-                                        class="btn btn-sm btn-success"
-                                        style="border-radius: 10px; font-weight: 700;"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#gusto-confirm-modal"
-                                        data-confirm-title="Valider la commande"
-                                        data-confirm-message="Confirmer la validation de la commande #{{ $refCommande }} ?"
-                                        data-confirm-submit="Valider"
-                                        data-confirm-action="{{ route('serveur.commandes.valider', $commande) }}">
-                                    <i class="bi bi-check2" aria-hidden="true"></i>
-                                    <span>Valider</span>
-                                </button>
-                            @endif
-
-                            @if ($statutEnum?->peutPasserA(\App\Enums\StatutCommande::Servie) && Route::has('serveur.commandes.servir'))
-                                <button type="button"
-                                        class="serveur-btn-serve"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#gusto-confirm-modal"
-                                        data-confirm-title="Marquer comme servie"
-                                        data-confirm-message="Confirmer que la commande #{{ $refCommande }} a bien été servie à table ?"
-                                        data-confirm-submit="Servir"
-                                        data-confirm-action="{{ route('serveur.commandes.servir', $commande) }}">
-                                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                                    <span>Servir</span>
-                                </button>
-                            @endif
-
-                            @if ($statutEnum?->peutPasserA(\App\Enums\StatutCommande::Refusee) && Route::has('serveur.commandes.refuser'))
-                                <form method="POST"
-                                      action="{{ route('serveur.commandes.refuser', $commande) }}"
-                                      class="d-flex flex-wrap align-items-center gap-1 flex-grow-1 m-0">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="text"
-                                           name="motif_refus"
-                                           maxlength="255"
-                                           required
-                                           placeholder="Motif du refus..."
-                                           aria-label="Motif du refus pour la commande #{{ $refCommande }}"
-                                           class="form-control form-control-sm flex-grow-1"
-                                           style="min-width: 150px; border-radius: 10px;">
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-danger"
-                                            style="border-radius: 10px; font-weight: 700;">
-                                        <i class="bi bi-x-circle" aria-hidden="true"></i>
-                                        <span>Refuser</span>
+                    <x-order-card :commande="$commande" :show-table="true" :show-allergens="true">
+                        <x-slot:actions>
+                            <div class="d-flex flex-wrap align-items-center gap-2 w-100">
+                                @if ($statutEnum?->peutPasserA(\App\Enums\StatutCommande::Validee) && Route::has('serveur.commandes.valider'))
+                                    <button type="button"
+                                            class="btn btn-sm btn-success"
+                                            style="border-radius: 10px; font-weight: 700;"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#gusto-confirm-modal"
+                                            data-confirm-title="Valider la commande"
+                                            data-confirm-message="Confirmer la validation de la commande #{{ $refCommande }} ?"
+                                            data-confirm-submit="Valider"
+                                            data-confirm-action="{{ route('serveur.commandes.valider', $commande) }}">
+                                        <i class="bi bi-check2" aria-hidden="true"></i>
+                                        <span>Valider</span>
                                     </button>
-                                </form>
-                            @endif
-                        </div>
-                    </x-slot:actions>
-                </x-order-card>
-            @endforeach
-        </div>
-    @else
-        <div class="serveur-empty-box">
-            Aucune commande active en salle pour le moment.
-        </div>
-    @endif
+                                @endif
+
+                                @if ($statutEnum?->peutPasserA(\App\Enums\StatutCommande::Servie) && Route::has('serveur.commandes.servir'))
+                                    <button type="button"
+                                            class="serveur-btn-serve"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#gusto-confirm-modal"
+                                            data-confirm-title="Marquer comme servie"
+                                            data-confirm-message="Confirmer que la commande #{{ $refCommande }} a bien été servie à table ?"
+                                            data-confirm-submit="Servir"
+                                            data-confirm-action="{{ route('serveur.commandes.servir', $commande) }}">
+                                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                                        <span>Servir</span>
+                                    </button>
+                                @endif
+
+                                @if ($statutEnum?->peutPasserA(\App\Enums\StatutCommande::Refusee) && Route::has('serveur.commandes.refuser'))
+                                    <form method="POST"
+                                          action="{{ route('serveur.commandes.refuser', $commande) }}"
+                                          class="d-flex flex-wrap align-items-center gap-1 flex-grow-1 m-0">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="text"
+                                               name="motif_refus"
+                                               maxlength="255"
+                                               required
+                                               placeholder="Motif du refus..."
+                                               aria-label="Motif du refus pour la commande #{{ $refCommande }}"
+                                               class="form-control form-control-sm flex-grow-1"
+                                               style="min-width: 150px; border-radius: 10px;">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                style="border-radius: 10px; font-weight: 700;">
+                                            <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                            <span>Refuser</span>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </x-slot:actions>
+                    </x-order-card>
+                @endforeach
+            </div>
+        @else
+            <div id="serveur-empty-box" class="serveur-empty-box">
+                Aucune commande active en salle pour le moment.
+            </div>
+        @endif
+    </div>
 
     <x-confirm-modal
         id="gusto-confirm-modal"
@@ -230,3 +232,25 @@
         :danger="false"
     />
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!window.Echo) return;
+
+        window.Echo.channel('serveur.commandes')
+            .listen('.NouvelleCommandeCreee', (event) => {
+                const ordersCountEl = document.getElementById('kpi-commandes-en-cours');
+                if (ordersCountEl) {
+                    const current = parseInt(ordersCountEl.textContent || '0', 10) || 0;
+                    ordersCountEl.textContent = String(current + 1);
+                }
+
+                const modalOpen = document.querySelector('.modal.show');
+                if (!modalOpen) {
+                    window.location.reload();
+                }
+            });
+    });
+</script>
+@endpush

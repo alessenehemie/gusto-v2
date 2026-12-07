@@ -60,6 +60,25 @@
     header nav a[href*="#carte"] {
       display: none !important;
     }
+
+    .etape-box--done {
+      background-color: #ecfdf5;
+      border-color: #86efac !important;
+      color: #166534;
+    }
+
+    .etape-box--current {
+      background-color: #fffbeb;
+      border-color: #f59e0b !important;
+      color: #92400e;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .etape-box--upcoming {
+      background-color: #f8f9fa;
+      border-color: #e9ecef !important;
+      color: #6c757d;
+    }
   </style>
 
   <section class="bb-section bb-bg-cream py-5">
@@ -106,16 +125,19 @@
           <div id="bloc-etapes" class="row g-2 text-center mt-2 {{ in_array($statutActuel, ['refusee', 'annulee'], true) ? 'd-none' : '' }}">
             @foreach ($etapes as $idx => $etape)
               @php
-                $estFait = $indexActuel !== false && $idx <= $indexActuel;
                 $estCourant = $indexActuel !== false && $idx === $indexActuel;
+                $estFait = $indexActuel !== false && $idx < $indexActuel;
+                $classeEtat = $estCourant
+                    ? 'etape-box--current'
+                    : ($estFait ? 'etape-box--done' : 'etape-box--upcoming');
               @endphp
               <div class="col" data-etape-index="{{ $idx }}" data-etape-key="{{ $etape['key'] }}">
-                <div class="p-2 rounded-3 border h-100 {{ $estFait ? 'bg-dark text-white border-dark' : 'bg-light text-muted' }}">
+                <div class="p-2 rounded-3 border h-100 {{ $classeEtat }}">
                   <i class="bi {{ $etape['icon'] }} fs-5 d-block mb-1" aria-hidden="true"></i>
                   <span class="small fw-semibold d-block">{{ $etape['label'] }}</span>
-                  @if ($estCourant)
-                    <span class="badge bg-warning text-dark mt-1" style="font-size: 0.65rem;">En cours</span>
-                  @endif
+                  <span class="badge bg-warning text-dark mt-1 js-badge-en-cours {{ $estCourant ? '' : 'd-none' }}" style="font-size: 0.65rem;">
+                    En cours
+                  </span>
                 </div>
               </div>
             @endforeach
@@ -190,16 +212,27 @@
             return;
           }
 
+          blocRefus?.classList.add('d-none');
+          blocEtapes?.classList.remove('d-none');
+
           const idxActuel = data.statut === 'payee' ? ordre.length - 1 : ordre.indexOf(data.statut);
           document.querySelectorAll('[data-etape-index]').forEach((col) => {
             const idx = Number(col.getAttribute('data-etape-index'));
             const box = col.firstElementChild;
+            const badgeEnCours = col.querySelector('.js-badge-en-cours');
             if (!box) return;
 
-            if (idxActuel !== -1 && idx <= idxActuel) {
-              box.className = 'p-2 rounded-3 border h-100 bg-dark text-white border-dark';
+            box.classList.remove('etape-box--done', 'etape-box--current', 'etape-box--upcoming');
+
+            if (idxActuel !== -1 && idx === idxActuel) {
+              box.classList.add('etape-box--current');
+              badgeEnCours?.classList.remove('d-none');
+            } else if (idxActuel !== -1 && idx < idxActuel) {
+              box.classList.add('etape-box--done');
+              badgeEnCours?.classList.add('d-none');
             } else {
-              box.className = 'p-2 rounded-3 border h-100 bg-light text-muted';
+              box.classList.add('etape-box--upcoming');
+              badgeEnCours?.classList.add('d-none');
             }
           });
         } catch (_) {}

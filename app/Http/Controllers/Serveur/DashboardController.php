@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Serveur;
 
 use App\Enums\StatutCommande;
+use App\Events\StatutCommandeMisAJour;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\TableRestaurant;
@@ -71,6 +72,8 @@ class DashboardController extends Controller
             'motif_refus' => null,
         ]);
 
+        StatutCommandeMisAJour::dispatch($commande->fresh());
+
         return back()->with('status', "Commande #{$commande->code_suivi} validée.");
     }
 
@@ -96,6 +99,8 @@ class DashboardController extends Controller
             'motif_refus' => trim($validated['motif_refus']),
         ]);
 
+        StatutCommandeMisAJour::dispatch($commande->fresh());
+
         return back()->with('status', "Commande #{$commande->code_suivi} refusée.");
     }
 
@@ -112,6 +117,8 @@ class DashboardController extends Controller
             'statut' => StatutCommande::Servie,
             'serveur_id' => $commande->serveur_id ?? $request->user()?->id,
         ]);
+
+        StatutCommandeMisAJour::dispatch($commande->fresh());
 
         return back()->with('status', "Commande #{$commande->code_suivi} marquée comme servie.");
     }

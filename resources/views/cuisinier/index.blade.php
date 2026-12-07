@@ -101,17 +101,17 @@
     <div class="cuisine-kpi-grid">
         <div class="cuisine-kpi-card">
             <div class="cuisine-kpi-label">En attente</div>
-            <div class="cuisine-kpi-value" style="color: var(--gusto-gold);">{{ $enAttenteCount ?? 0 }}</div>
+            <div id="kpi-en-attente" class="cuisine-kpi-value" style="color: var(--gusto-gold);">{{ $enAttenteCount ?? 0 }}</div>
         </div>
 
         <div class="cuisine-kpi-card">
             <div class="cuisine-kpi-label">En préparation</div>
-            <div class="cuisine-kpi-value" style="color: #60a5fa;">{{ $enPreparationCount ?? 0 }}</div>
+            <div id="kpi-en-preparation" class="cuisine-kpi-value" style="color: #60a5fa;">{{ $enPreparationCount ?? 0 }}</div>
         </div>
 
         <div class="cuisine-kpi-card">
             <div class="cuisine-kpi-label">Prêtes à servir</div>
-            <div class="cuisine-kpi-value" style="color: #4ade80;">{{ $pretesCount ?? 0 }}</div>
+            <div id="kpi-pretes" class="cuisine-kpi-value" style="color: #4ade80;">{{ $pretesCount ?? 0 }}</div>
         </div>
     </div>
 
@@ -119,54 +119,56 @@
         $commandesList = $commandes ?? collect();
     @endphp
 
-    @if ($commandesList->isNotEmpty())
-        <div class="cuisine-orders-grid">
-            @foreach ($commandesList as $commande)
-                @php
-                    $statutEnum = $commande->statut instanceof \App\Enums\StatutCommande
-                        ? $commande->statut
-                        : \App\Enums\StatutCommande::tryFrom((string) ($commande->statut ?? ''));
-                    $ref = $commande->code_suivi ?? ($commande->numero ?? $commande->id);
-                @endphp
+    <div id="cuisine-orders-container">
+        @if ($commandesList->isNotEmpty())
+            <div id="cuisine-orders-grid" class="cuisine-orders-grid">
+                @foreach ($commandesList as $commande)
+                    @php
+                        $statutEnum = $commande->statut instanceof \App\Enums\StatutCommande
+                            ? $commande->statut
+                            : \App\Enums\StatutCommande::tryFrom((string) ($commande->statut ?? ''));
+                        $ref = $commande->code_suivi ?? ($commande->numero ?? $commande->id);
+                    @endphp
 
-                <x-order-card :commande="$commande" :show-table="true" :show-allergens="true">
-                    <x-slot:actions>
-                        @if ($statutEnum === \App\Enums\StatutCommande::Validee && Route::has('cuisinier.commandes.preparer'))
-                            <button type="button"
-                                    class="cuisine-btn-prep"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#gusto-confirm-modal"
-                                    data-confirm-title="Lancer la préparation"
-                                    data-confirm-message="Passer la commande #{{ $ref }} en préparation ?"
-                                    data-confirm-submit="Préparer"
-                                    data-confirm-action="{{ route('cuisinier.commandes.preparer', $commande) }}">
-                                <i class="bi bi-fire" aria-hidden="true"></i>
-                                <span>Préparer</span>
-                            </button>
-                        @endif
+                    <x-order-card :commande="$commande" :show-table="true" :show-allergens="true">
+                        <x-slot:actions>
+                            @if ($statutEnum === \App\Enums\StatutCommande::Validee && Route::has('cuisinier.commandes.preparer'))
+                                <button type="button"
+                                        class="cuisine-btn-prep"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#gusto-confirm-modal"
+                                        data-confirm-title="Lancer la préparation"
+                                        data-confirm-message="Passer la commande #{{ $ref }} en préparation ?"
+                                        data-confirm-submit="Préparer"
+                                        data-confirm-action="{{ route('cuisinier.commandes.preparer', $commande) }}">
+                                    <i class="bi bi-fire" aria-hidden="true"></i>
+                                    <span>Préparer</span>
+                                </button>
+                            @endif
 
-                        @if ($statutEnum === \App\Enums\StatutCommande::EnCours && Route::has('cuisinier.commandes.pret'))
-                            <button type="button"
-                                    class="cuisine-btn-ready"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#gusto-confirm-modal"
-                                    data-confirm-title="Commande prête"
-                                    data-confirm-message="Signaler la commande #{{ $ref }} comme prête pour le service ?"
-                                    data-confirm-submit="Marquer prête"
-                                    data-confirm-action="{{ route('cuisinier.commandes.pret', $commande) }}">
-                                <i class="bi bi-check2-all" aria-hidden="true"></i>
-                                <span>Prête</span>
-                            </button>
-                        @endif
-                    </x-slot:actions>
-                </x-order-card>
-            @endforeach
-        </div>
-    @else
-        <div class="cuisine-empty-box">
-            Aucun bon de préparation actif pour le moment.
-        </div>
-    @endif
+                            @if ($statutEnum === \App\Enums\StatutCommande::EnCours && Route::has('cuisinier.commandes.pret'))
+                                <button type="button"
+                                        class="cuisine-btn-ready"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#gusto-confirm-modal"
+                                        data-confirm-title="Commande prête"
+                                        data-confirm-message="Signaler la commande #{{ $ref }} comme prête pour le service ?"
+                                        data-confirm-submit="Marquer prête"
+                                        data-confirm-action="{{ route('cuisinier.commandes.pret', $commande) }}">
+                                    <i class="bi bi-check2-all" aria-hidden="true"></i>
+                                    <span>Prête</span>
+                                </button>
+                            @endif
+                        </x-slot:actions>
+                    </x-order-card>
+                @endforeach
+            </div>
+        @else
+            <div id="cuisine-empty-box" class="cuisine-empty-box">
+                Aucun bon de préparation actif pour le moment.
+            </div>
+        @endif
+    </div>
 
     <x-confirm-modal
         id="gusto-confirm-modal"
@@ -178,3 +180,32 @@
         :danger="false"
     />
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!window.Echo) return;
+
+        const rafraichirSiPasDeModale = () => {
+            const modalOuverte = document.querySelector('.modal.show');
+            if (!modalOuverte) {
+                window.location.reload();
+            }
+        };
+
+        // Écoute les changements de statut (ex. quand le serveur valide une commande -> Validee)
+        window.Echo.channel('cuisine.commandes')
+            .listen('.StatutCommandeMisAJour', () => {
+                rafraichirSiPasDeModale();
+            });
+
+        // Sécurité : si tu diffuses aussi StatutCommandeMisAJour sur serveur.commandes ou un canal général
+        window.Echo.channel('serveur.commandes')
+            .listen('.StatutCommandeMisAJour', (event) => {
+                if (event && (event.statut === 'Validee' || event.statut === 'EnCours' || event.statut === 'Prete')) {
+                    rafraichirSiPasDeModale();
+                }
+            });
+    });
+</script>
+@endpush

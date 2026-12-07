@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Cuisinier;
 
 use App\Enums\StatutCommande;
+use App\Events\StatutCommandeMisAJour;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use Illuminate\Http\RedirectResponse;
@@ -66,6 +67,8 @@ class DashboardController extends Controller
             'cuisinier_id' => $request->user()?->id,
         ]);
 
+        StatutCommandeMisAJour::dispatch($commande->fresh());
+
         return back()->with('status', "Préparation lancée pour la commande #{$commande->code_suivi}.");
     }
 
@@ -82,6 +85,8 @@ class DashboardController extends Controller
             'statut' => StatutCommande::Prete,
             'cuisinier_id' => $commande->cuisinier_id ?? $request->user()?->id,
         ]);
+
+        StatutCommandeMisAJour::dispatch($commande->fresh());
 
         return back()->with('status', "Commande #{$commande->code_suivi} marquée comme prête.");
     }
