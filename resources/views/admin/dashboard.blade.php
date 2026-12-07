@@ -15,9 +15,18 @@
 
 @push('styles')
 <style>
+    /* Mode jour par défaut */
+    .admin-dash-hero,
+    .admin-kpi-card,
+    .admin-quick-card,
+    .admin-panel {
+        background-color: rgba(255, 255, 255, 0.95);
+        border: 1px solid var(--gusto-border, #e5dfd5);
+        color: #1f1d1b;
+    }
+
     .admin-dash-hero {
-        background: linear-gradient(135deg, rgba(31, 27, 23, 0.92), rgba(40, 35, 30, 0.86));
-        border: 1px solid var(--gusto-border);
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 244, 238, 0.94));
         border-radius: 16px;
         padding: 1.35rem 1.5rem;
         margin-bottom: 1.5rem;
@@ -32,13 +41,18 @@
         margin: 0 0 0.25rem;
         font-size: 1.35rem;
         font-weight: 800;
-        color: var(--gusto-cream);
+        color: #1f1d1b;
+    }
+
+    .admin-dash-hero__sub,
+    .admin-kpi-label,
+    .admin-quick-card__desc {
+        color: #5c534a;
     }
 
     .admin-dash-hero__sub {
         margin: 0;
         font-size: 0.9rem;
-        color: var(--gusto-muted);
     }
 
     .admin-kpi-grid {
@@ -49,8 +63,6 @@
     }
 
     .admin-kpi-card {
-        background-color: rgba(31, 27, 23, 0.92);
-        border: 1px solid var(--gusto-border);
         border-radius: 14px;
         padding: 1.1rem 1.25rem;
         display: flex;
@@ -71,7 +83,6 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: var(--gusto-muted);
     }
 
     .admin-kpi-icon {
@@ -81,15 +92,15 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: rgba(242, 177, 56, 0.12);
-        color: var(--gusto-gold);
+        background: rgba(242, 177, 56, 0.16);
+        color: #b4690e;
         font-size: 1rem;
     }
 
     .admin-kpi-value {
         font-size: 1.75rem;
         font-weight: 800;
-        color: var(--gusto-ink);
+        color: #1f1d1b;
         line-height: 1.1;
     }
 
@@ -108,15 +119,12 @@
         padding: 1rem 1.15rem;
         border-radius: 14px;
         text-decoration: none;
-        background-color: rgba(31, 27, 23, 0.92);
-        border: 1px solid var(--gusto-border);
-        color: var(--gusto-ink);
         transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
     }
 
     .admin-quick-card:hover {
-        color: var(--gusto-ink);
-        background-color: rgba(40, 35, 30, 0.96);
+        color: #1f1d1b;
+        background-color: #ffffff;
         border-color: rgba(230, 74, 25, 0.55);
         transform: translateY(-1px);
     }
@@ -124,23 +132,21 @@
     .admin-quick-card__title {
         font-weight: 700;
         font-size: 0.95rem;
+        color: #1f1d1b;
     }
 
     .admin-quick-card__desc {
         font-size: 0.8rem;
-        color: var(--gusto-muted);
     }
 
     .admin-panel {
-        background-color: rgba(31, 27, 23, 0.92);
-        border: 1px solid var(--gusto-border);
         border-radius: 14px;
         overflow: hidden;
     }
 
     .admin-panel__head {
         padding: 0.95rem 1.25rem;
-        border-bottom: 1px solid var(--gusto-border);
+        border-bottom: 1px solid var(--gusto-border, #e5dfd5);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -151,35 +157,96 @@
         margin: 0;
         font-size: 0.95rem;
         font-weight: 700;
-        color: var(--gusto-cream);
+        color: #1f1d1b;
     }
 
     .admin-mini-table {
         width: 100%;
         border-collapse: collapse;
-        color: var(--gusto-ink);
+        color: #1f1d1b;
     }
 
     .admin-mini-table th {
-        background-color: var(--gusto-surface-2);
-        color: var(--gusto-muted);
+        background-color: #f4efe8;
+        color: #5c534a;
         font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         padding: 0.7rem 1.15rem;
-        border-bottom: 1px solid var(--gusto-border);
+        border-bottom: 1px solid var(--gusto-border, #e5dfd5);
     }
 
     .admin-mini-table td {
         padding: 0.75rem 1.15rem;
-        border-bottom: 1px solid var(--gusto-border);
+        border-bottom: 1px solid var(--gusto-border, #e5dfd5);
         vertical-align: middle;
         font-size: 0.9rem;
     }
 
     .admin-mini-table tbody tr:last-child td {
         border-bottom: none;
+    }
+
+    /* Mode nuit (si .dark ou [data-theme="dark"] est présent sur html ou body) */
+    html.dark .admin-dash-hero,
+    body.dark .admin-dash-hero,
+    [data-theme="dark"] .admin-dash-hero {
+        background: linear-gradient(135deg, rgba(31, 27, 23, 0.92), rgba(40, 35, 30, 0.86));
+        color: var(--gusto-cream);
+    }
+
+    html.dark .admin-kpi-card,
+    body.dark .admin-kpi-card,
+    [data-theme="dark"] .admin-kpi-card,
+    html.dark .admin-quick-card,
+    body.dark .admin-quick-card,
+    [data-theme="dark"] .admin-quick-card,
+    html.dark .admin-panel,
+    body.dark .admin-panel,
+    [data-theme="dark"] .admin-panel {
+        background-color: rgba(31, 27, 23, 0.92);
+        color: var(--gusto-ink);
+    }
+
+    html.dark .admin-dash-hero__title,
+    body.dark .admin-dash-hero__title,
+    [data-theme="dark"] .admin-dash-hero__title,
+    html.dark .admin-panel__title,
+    body.dark .admin-panel__title,
+    [data-theme="dark"] .admin-panel__title,
+    html.dark .admin-quick-card__title,
+    body.dark .admin-quick-card__title,
+    [data-theme="dark"] .admin-quick-card__title,
+    html.dark .admin-kpi-value,
+    body.dark .admin-kpi-value,
+    [data-theme="dark"] .admin-kpi-value {
+        color: var(--gusto-cream);
+    }
+
+    html.dark .admin-dash-hero__sub,
+    body.dark .admin-dash-hero__sub,
+    [data-theme="dark"] .admin-dash-hero__sub,
+    html.dark .admin-kpi-label,
+    body.dark .admin-kpi-label,
+    [data-theme="dark"] .admin-kpi-label,
+    html.dark .admin-quick-card__desc,
+    body.dark .admin-quick-card__desc,
+    [data-theme="dark"] .admin-quick-card__desc {
+        color: var(--gusto-muted);
+    }
+
+    html.dark .admin-mini-table,
+    body.dark .admin-mini-table,
+    [data-theme="dark"] .admin-mini-table {
+        color: var(--gusto-ink);
+    }
+
+    html.dark .admin-mini-table th,
+    body.dark .admin-mini-table th,
+    [data-theme="dark"] .admin-mini-table th {
+        background-color: var(--gusto-surface-2);
+        color: var(--gusto-muted);
     }
 </style>
 @endpush
@@ -204,7 +271,7 @@
         <div class="d-flex flex-wrap gap-2">
             @if (Route::has('admin.categories.create'))
                 <a href="{{ route('admin.categories.create') }}"
-                   class="btn btn-sm btn-outline-light"
+                   class="btn btn-sm btn-outline-dark"
                    style="min-height: 40px; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 10px;">
                     <i class="bi bi-tag" aria-hidden="true"></i>
                     <span>Nouvelle catégorie</span>
@@ -235,7 +302,7 @@
                 <span class="admin-kpi-label">Plats disponibles</span>
                 <x-status-badge status="disponible" label="Actifs" />
             </div>
-            <div class="admin-kpi-value" style="color: #4ade80;">{{ $platsDisponiblesCount }}</div>
+            <div class="admin-kpi-value" style="color: #16a34a;">{{ $platsDisponiblesCount }}</div>
         </div>
 
         <div class="admin-kpi-card">
@@ -243,7 +310,7 @@
                 <span class="admin-kpi-label">Tables configurées</span>
                 <span class="admin-kpi-icon"><i class="bi bi-qr-code" aria-hidden="true"></i></span>
             </div>
-            <div class="admin-kpi-value" style="color: var(--gusto-gold);">{{ $tablesCount }}</div>
+            <div class="admin-kpi-value" style="color: #b4690e;">{{ $tablesCount }}</div>
         </div>
     </div>
 
@@ -293,7 +360,7 @@
         <div class="admin-panel__head">
             <h3 class="admin-panel__title">Derniers plats ajoutés</h3>
             @if (Route::has('admin.plats.index'))
-                <a href="{{ route('admin.plats.index') }}" class="small text-decoration-none" style="color: var(--gusto-gold); font-weight: 600;">
+                <a href="{{ route('admin.plats.index') }}" class="small text-decoration-none" style="color: #b4690e; font-weight: 600;">
                     Voir tout
                 </a>
             @endif
@@ -313,7 +380,7 @@
                     @forelse ($derniersPlats as $plat)
                         <tr>
                             <td class="fw-semibold">{{ $plat->nom }}</td>
-                            <td style="color: var(--gusto-muted);">{{ $plat->categorie?->nom ?? 'Non classé' }}</td>
+                            <td class="text-muted">{{ $plat->categorie?->nom ?? 'Non classé' }}</td>
                             <td class="fw-semibold">{{ number_format((int) $plat->prix, 0, ',', ' ') }} FCFA</td>
                             <td>
                                 <x-status-badge
@@ -324,7 +391,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center py-4" style="color: var(--gusto-muted);">
+                            <td colspan="4" class="text-center py-4 text-muted">
                                 Aucun plat à afficher pour le moment.
                             </td>
                         </tr>
