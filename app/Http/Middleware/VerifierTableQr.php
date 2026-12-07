@@ -2,75 +2,106 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\TableRestaurant;
+use App\Services\TableRestaurantService;
+use App\Services\SessionTableService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class VerifierTableQr
 {
-    
+    public function __construct(
+        private TableRestaurantService $tableService,
+        private SessionTableService $sessionService
+    ) {}
+
     public function handle(Request $request, Closure $next): Response
-    { 
+    {
+     
         $jeton = $request->route('jeton');
 
+        
         if ($jeton !== null) {
-            $table = TableRestaurant::where('jeton_qr', (string) $jeton)->first();
 
-            if (! $table) {
-                $this->viderSessionTable($request);
+           
+            $table = $this->tableService->trouverParJeton(
+                (string) $jeton
+            );
 
-                return response()->view('client.table-invalide', [
-                    'motif' => 'invalide',
-                    'titre' => 'QR code invalide',
-                    'message' => 'Ce QR code est invalide ou ne correspond à aucune table. Veuillez scanner le QR code de votre table ou demander de l’aide à un serveur.',
-                ], 404);
+            // QR code invalide
+            if (!$table) {
+                $this->sessionService->vider($request);
+
+                return $this->erreur(
+                    'invalide',
+                    'QR code invalide',
+                    'Ce QR code est invalide ou ne correspond à aucune table. Veuillez scanner le QR code de votre table ou demander de l’aide à un serveur.',
+                    404
+                );
             }
-        } elseif ($request->session()->has('table_id')) {
-            $table = TableRestaurant::find($request->session()->get('table_id'));
 
-            if (! $table) {
-                $this->viderSessionTable($request);
-
-                return response()->view('client.table-invalide', [
-                    'motif' => 'session_invalide',
-                    'titre' => 'Table introuvable',
-                    'message' => 'La table associée à votre session n’existe plus. Veuillez rescanner le QR code de votre table.',
-                ], 404);
-            }
         } else {
-            return response()->view('client.table-invalide', [
-                'motif' => 'session_absente',
-                'titre' => 'Accès réservé aux tables',
-                'message' => 'Veuillez scanner le QR code posé sur votre table pour consulter le menu et commander.',
-            ], 403);
+
+         
+            $tableId = $this->sessionService->recupererTableId($request);
+
+          
+            if (!$tableId) {
+                return $this->erreur(
+                    'session_absente',
+                    'Accès réservé aux tables',
+                    'Veuillez scanner le QR code posé sur votre table pour consulter le menu et commander.',
+                    403
+                );
+            }
+
+            $table = $this->tableService->trouverParId($tableId);
+
+          
+            if (!$table) {
+                $this->sessionService->vider($request);
+
+                return $this->erreur(
+                    'session_invalide',
+                    'Table introuvable',
+                    'La table associée à votre session n’existe plus. Veuillez rescanner le QR code de votre table.',
+                    404
+                );
+            }
         }
 
-        if (! $table->actif) {
-            $this->viderSessionTable($request);
+  
+        if (!$table->actif) {
+            $this->sessionService->vider($request);
 
-            return response()->view('client.table-invalide', [
-                'motif' => 'inactive',
-                'titre' => 'Table temporairement inactive',
-                'message' => "La table {$table->numero} est actuellement désactivée. Merci de contacter un membre de l’équipe.",
-            ], 403);
+            return $this->erreur(
+                'inactive',
+                'Table temporairement inactive',
+                "La table {$table->numero} est actuellement désactivée. Merci de contacter un membre de l’équipe.",
+                403
+            );
         }
 
-        $request->session()->put([
-            'table_id' => $table->id,
-            'table_jeton' => $table->jeton_qr,
-        ]);
+    
+        $this->sessionService->enregistrer($request, $table);
 
+     
         $request->attributes->set('tableRestaurant', $table);
 
         return $next($request);
     }
 
-    private function viderSessionTable(Request $request): void
-    {
-        $request->session()->forget([
-            'table_id',
-            'table_jeton',
-        ]);
+    
+    private function erreur(
+        string $motif,
+        string $titre,
+        string $message,
+        int $code
+    ): Response {
+        return response()->view('client.table-invalide', [
+            'motif' => $motif,
+            'titre' => $titre,
+            'message' => $message,
+        ], $code);
     }
 }

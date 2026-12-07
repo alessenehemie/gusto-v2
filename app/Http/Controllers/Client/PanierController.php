@@ -236,38 +236,39 @@ class PanierController extends Controller
             ->with('status', "Commande #{$commande->code_suivi} transmise pour la Table {$table->numero} !");
     }
 
-    public function suivi(string $codeSuivi): View
-    {
-        $table = TableRestaurant::with('restaurant')->findOrFail(session('table_id'));
+   
+public function suivi(string $codeSuivi): View
+{
+    
+    $commande = Commande::query()
+        ->with(['lignes.plat', 'tableRestaurant.restaurant'])
+        ->where('code_suivi', $codeSuivi)
+        ->firstOrFail();
 
-        $commande = Commande::query()
-            ->with(['lignes.plat', 'tableRestaurant'])
-            ->where('code_suivi', $codeSuivi)
-            ->where('table_restaurant_id', $table->id)
-            ->firstOrFail();
+    
+    $table = $commande->tableRestaurant;
 
-        return view('frontend.commande-suivi', [
-            'table' => $table,
-            'restaurant' => $table->restaurant,
-            'commande' => $commande,
-        ]);
-    }
+    return view('frontend.commande-suivi', [
+        'table' => $table,
+        'restaurant' => $table->restaurant,
+        'commande' => $commande,
+    ]);
+}
 
-    public function statutJson(string $codeSuivi): JsonResponse
-    {
-        $tableId = session('table_id');
 
-        $commande = Commande::query()
-            ->where('code_suivi', $codeSuivi)
-            ->where('table_restaurant_id', $tableId)
-            ->firstOrFail();
+   
+public function statutJson(string $codeSuivi): JsonResponse
+{
+    $commande = Commande::query()
+        ->where('code_suivi', $codeSuivi)
+        ->firstOrFail();
 
-        return response()->json([
-            'statut' => $commande->statut->value,
-            'label' => $commande->statut->label(),
-            'motif_refus' => $commande->motif_refus,
-        ]);
-    }
+    return response()->json([
+        'statut' => $commande->statut->value,
+        'label' => $commande->statut->label(),
+        'motif_refus' => $commande->motif_refus,
+    ]);
+}
 
     private function genererCodeSuivi(): string
     {

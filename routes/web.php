@@ -41,21 +41,40 @@ Route::get('/', function () {
 Route::get('/carte/categorie/{categorie}', [MenuController::class, 'vitrineCategorie'])
     ->name('vitrine.categorie');
 
-Route::middleware(VerifierTableQr::class)->group(function () {
-    Route::get('/table/{jeton}', [MenuController::class, 'show'])->name('client.menu.table');
-    Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])->name('client.menu.categorie');
 
-  
-    Route::post('/panier/ajouter/{plat}', [PanierController::class, 'ajouter'])->name('client.panier.ajouter');
-    Route::patch('/panier/lignes/{plat}', [PanierController::class, 'modifier'])->name('client.panier.modifier');
-    Route::delete('/panier/lignes/{plat}', [PanierController::class, 'supprimer'])->name('client.panier.supprimer');
-    Route::delete('/panier/vider', [PanierController::class, 'vider'])->name('client.panier.vider');
-    Route::post('/panier/valider', [PanierController::class, 'valider'])->name('client.panier.valider');
-    Route::get('/commande/suivi/{code_suivi}', [PanierController::class, 'suivi'])
-    ->name('client.commande.suivi');
-     Route::get('/commande/suivi/{code_suivi}/statut', [PanierController::class, 'statutJson'])
-    ->name('client.commande.statut');
+Route::middleware(VerifierTableQr::class)->group(function () {
+
+    Route::get('/table/{jeton}', [MenuController::class, 'show'])
+        ->name('client.menu.table');
+
+    Route::get('/table/categorie/{categorie}', [MenuController::class, 'categorie'])
+        ->name('client.menu.categorie');
+
+    
+    Route::post('/panier/ajouter/{plat}', [PanierController::class, 'ajouter'])
+        ->name('client.panier.ajouter');
+
+    Route::patch('/panier/lignes/{plat}', [PanierController::class, 'modifier'])
+        ->name('client.panier.modifier');
+
+    Route::delete('/panier/lignes/{plat}', [PanierController::class, 'supprimer'])
+        ->name('client.panier.supprimer');
+
+    Route::delete('/panier/vider', [PanierController::class, 'vider'])
+        ->name('client.panier.vider');
+
+    Route::post('/panier/valider', [PanierController::class, 'valider'])
+        ->name('client.panier.valider');
 });
+
+
+
+Route::get('/commande/suivi/{code_suivi}', [PanierController::class, 'suivi'])
+    ->name('client.commande.suivi');
+
+Route::get('/commande/suivi/{code_suivi}/statut', [PanierController::class, 'statutJson'])
+    ->name('client.commande.statut');
+
 
 Route::get('/dashboard', function (Request $request) {
     $user = $request->user();
