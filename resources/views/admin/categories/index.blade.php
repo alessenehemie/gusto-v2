@@ -148,7 +148,7 @@
                     @empty
                         <tr>
                             <td colspan="4" class="text-center py-4" style="color: var(--gusto-muted);">
-                                Aucune catégorie enregistrée pour le moment.
+                                Aucune catégorie enregistrée pour le moment
                             </td>
                         </tr>
                     @endforelse

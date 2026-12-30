@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\CategorieController;
+use App\Http\Controllers\Admin\CompteController;
 use App\Http\Controllers\Admin\PlatController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\TableRestaurantController;
@@ -103,7 +104,7 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
-        Route::resource('categories', CategorieController::class)->except(['show']);
+        Route::resource('categories', CategorieController::class)->parameters(['categories'=>'categorie'])->except(['show']);
 
         Route::resource('plats', PlatController::class)->except(['show']);
         Route::patch('plats/{plat}/disponibilite', [PlatController::class, 'toggleDisponibilite'])
@@ -125,6 +126,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('plats/{plat}/recettes', [StockController::class, 'storeRecette'])->name('plats.recettes.store');
         Route::put('recettes/{recette}', [StockController::class, 'updateRecette'])->name('recettes.update');
         Route::delete('recettes/{recette}', [StockController::class, 'destroyRecette'])->name('recettes.destroy');
+
+        Route::patch('comptes/{compte}/toggle-actif', [CompteController::class, 'toggleActif'])
+            ->name('comptes.toggle-actif');
+        Route::resource('comptes', CompteController::class)
+            ->except(['show'])
+            ->parameters(['comptes' => 'compte']);
 
         Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     });

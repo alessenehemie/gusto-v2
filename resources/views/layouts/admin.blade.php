@@ -634,6 +634,16 @@
                     </a>
                 @endif
 
+                <div class="admin-nav-section">Équipe &amp; Accès</div>
+
+                @if (Route::has('admin.comptes.index'))
+                    <a href="{{ route('admin.comptes.index') }}"
+                       class="admin-nav-link {{ request()->routeIs('admin.comptes.*') ? 'is-active' : '' }}">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span>Comptes</span>
+                    </a>
+                @endif
+
                 <div class="admin-nav-section">Système</div>
 
                 @if (Route::has('admin.audit.index'))

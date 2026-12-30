@@ -79,7 +79,8 @@ class DatabaseSeeder extends Seeder
         // 5. Catégories & Allergènes
         $entrees = Categorie::firstOrCreate(['nom' => 'Entrées'], ['ordre_affichage' => 1]);
         $platsPrincipaux = Categorie::firstOrCreate(['nom' => 'Plats principaux'], ['ordre_affichage' => 2]);
-        $boissons = Categorie::firstOrCreate(['nom' => 'Boissons'], ['ordre_affichage' => 3]);
+        $desserts = Categorie::firstOrCreate(['nom' => 'Desserts'], ['ordre_affichage' => 3]);
+        $boissons = Categorie::firstOrCreate(['nom' => 'Boissons'], ['ordre_affichage' => 4]);
 
         $arachide = Allergene::firstOrCreate(['nom' => 'Arachides']);
         $gluten = Allergene::firstOrCreate(['nom' => 'Gluten']);
@@ -143,5 +144,8 @@ class DatabaseSeeder extends Seeder
 
         // 8. Compteur tickets
         Compteur::firstOrCreate(['cle' => 'ticket_numero'], ['valeur' => 0]);
+
+        // 9. Menu complet (entrées, plats principaux, desserts, boissons)
+        $this->call(MenuSeeder::class);
     }
 }
